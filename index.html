@@ -210,11 +210,12 @@ ol.how b{font-weight:600}
       <button class="btn" id="loopnew" type="button">New variation</button>
     </div>
     <div class="kbhead"><b>Scale keyboard</b><span id="kbinfo"></span></div>
+    <div class="aiopts"><label for="kbmode">Scale</label><select id="kbmode"><option value="auto">Auto</option><option value="minor">Minor</option><option value="major">Major</option><option value="phrygian">Phrygian (dark)</option></select></div>
     <div class="kb" id="kb" role="group" aria-label="Keyboard with only the notes in the key"></div>
     <p class="hint">Lit keys fit the key of the track. Play the loop and jam over it. On a computer, play with the keys A S D F G H J K L.</p>
     <div class="aip">
       <div class="kbhead"><b>AI prompt</b><span>Suno · Udio</span></div>
-      <div class="aiopts"><label for="aigenre">Style</label><select id="aigenre"><option>Amapiano</option><option>Brazilian Funk</option><option>Afro House</option><option>Tech House</option><option>Techno</option></select><label class="chk" for="aiinst"><input type="checkbox" id="aiinst" checked> Instrumental</label></div>
+      <div class="aiopts"><label for="aigenre">Style</label><select id="aigenre"><option>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option></select><label class="chk" for="aiinst"><input type="checkbox" id="aiinst" checked> Instrumental</label><label class="chk" for="aislow"><input type="checkbox" id="aislow"> Slowed + Reverb</label></div>
       <textarea id="aiprompt" rows="6" readonly aria-label="Prompt"></textarea>
       <div class="actions"><button class="btn" id="aicopy" type="button">Copy prompt</button></div>
       <p class="hint">Paste it into the Style field in Suno (Custom mode) or into Udio. Leave out artist names: these sites usually reject them. Before you release or sell an AI-made track, read the site's terms.</p>
@@ -226,8 +227,8 @@ ol.how b{font-weight:600}
   <section class="panel" aria-labelledby="h-bl">
     <h2 id="h-bl">Recipe blend</h2>
     <p class="hint">Give it two tracks you love, like one Amapiano and one Funk. TrackGene blends their recipes into a new style: a loop, a keyboard and an AI prompt.</p>
-    <div class="blrow"><span class="bltag">A</span><label class="btn" for="bla">First track<input id="bla" type="file" accept="audio/*,video/*"></label><select id="blga" aria-label="Style A"><option selected>Amapiano</option><option>Brazilian Funk</option><option>Afro House</option><option>Tech House</option><option>Techno</option></select><span class="blname" id="blaname">No track chosen yet</span></div>
-    <div class="blrow"><span class="bltag">B</span><label class="btn" for="blb">Second track<input id="blb" type="file" accept="audio/*,video/*"></label><select id="blgb" aria-label="Style B"><option>Amapiano</option><option selected>Brazilian Funk</option><option>Afro House</option><option>Tech House</option><option>Techno</option></select><span class="blname" id="blbname">No track chosen yet</span></div>
+    <div class="blrow"><span class="bltag">A</span><label class="btn" for="bla">First track<input id="bla" type="file" accept="audio/*,video/*"></label><select id="blga" aria-label="Style A"><option selected>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option></select><span class="blname" id="blaname">No track chosen yet</span></div>
+    <div class="blrow"><span class="bltag">B</span><label class="btn" for="blb">Second track<input id="blb" type="file" accept="audio/*,video/*"></label><select id="blgb" aria-label="Style B"><option>Amapiano</option><option selected>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option></select><span class="blname" id="blbname">No track chosen yet</span></div>
     <div class="blmix"><span>A</span><input type="range" id="blw" min="0" max="100" step="5" value="50" aria-label="A / B"><span>B</span><b id="blwv">50 / 50</b></div>
     <div class="actions"><button class="btn primary" id="blgo" type="button">Blend</button></div>
     <p class="status" id="blstatus" aria-live="polite"></p>
@@ -320,7 +321,7 @@ async function tempoOf(x) {
   const W = 16, o = new Float32Array(frames); let acc = 0;
   for (let t = 0; t < frames; t++) { acc += env[t]; if (t >= W) acc -= env[t-W]; o[t] = Math.max(0, env[t] - acc/Math.min(t+1, W)); }
   const acf = lag => { let s = 0; for (let t = lag; t < frames; t++) s += o[t]*o[t-lag]; return s / (frames - lag); };
-  const lo = Math.floor(60*fps/160), hi = Math.ceil(60*fps/75), A = [];
+  const lo = Math.floor(60*fps/175), hi = Math.ceil(60*fps/75), A = [];
   for (let l = lo-1; l <= hi+1; l++) A[l] = acf(l) + 0.5*acf(2*l);
   let best = lo, bv = -1;
   for (let l = lo; l <= hi; l++) { const bpm = 60*fps/l, wgt = Math.exp(-0.5*(Math.log2(bpm/120)/1.2)**2), v = A[l]*wgt; if (v > bv) { bv = v; best = l; } }
@@ -516,7 +517,12 @@ $("djfile").addEventListener("change", async e => {
   catch (err) { ds.textContent = "Could not read this file. Try MP3, WAV or M4A."; }
 });
 /* ---------- Track recipe ---------- */
-const MAJ_SC = [0,2,4,5,7,9,11], MIN_SC = [0,2,3,5,7,8,10];
+const MAJ_SC = [0,2,4,5,7,9,11], MIN_SC = [0,2,3,5,7,8,10], PHR_SC = [0,1,3,5,7,8,10];
+function scaleOf(rec) {
+  const m = $("kbmode") ? $("kbmode").value : "auto", minor = rec.key ? rec.key.minor : true;
+  const id = m !== "auto" ? m : rec.phrygian ? "phrygian" : minor ? "minor" : "major";
+  return { id, iv: id === "phrygian" ? PHR_SC : id === "minor" ? MIN_SC : MAJ_SC, label: id === "phrygian" ? "Phrygian" : id === "minor" ? "minor" : "major" };
+}
 async function bassOf(x) {
   const n = 4096, frames = Math.floor((x.length - n)/n) + 1; if (frames < 2) return [];
   const ch = new Float64Array(12), p = new Float32Array(n/2), step = Math.max(1, Math.floor(frames/300));
@@ -549,13 +555,14 @@ async function recipeOf(x) {
   const grid = o => { const acc = new Float64Array(16);
     for (let b = 0; ; b++) { const t0 = phase + b*16*step; if (t0 + 16*step >= frames) break;
       for (let s = 0; s < 16; s++) { const c = Math.round(t0 + s*step); acc[s] += Math.max(o[c-1] || 0, o[c] || 0, o[c+1] || 0); } }
-    const mx = Math.max(...acc) || 1; return Array.from(acc, v => v/mx); };
+    const mx = Math.max(...acc), mn = Math.min(...acc), span = (mx - mn) || 1; return Array.from(acc, v => (v - mn)/span); };   // contrast: busiest step = 1, quietest = 0
   const g = { low: grid(oL), mid: grid(oM), high: grid(oH) };
   let rms = 0; for (let i = 0; i < x.length; i += 4) rms += x[i]*x[i]; rms = 10*Math.log10(rms/(x.length/4) + 1e-12);
   const density = [...g.low, ...g.mid, ...g.high].filter(v => v > 0.5).length / 48;
   const energy = Math.max(1, Math.min(10, Math.round(1 + 9*(0.6*density + 0.4*Math.max(0, Math.min(1, (rms + 30)/24))))));
   const centroid = cD ? cN/cD*SR/n : 0;
-  return { bpm, key, bass, grid: g, energy, centroid };
+  const phrygian = !!(key && key.minor && bass.includes((key.tonic + 1) % 12));   // flat 2nd in the bass = dark Phrygian sound (phonk)
+  return { bpm, key, bass, grid: g, energy, centroid, phrygian };
 }
 let recCur = null, loopSeed = 1, loopSrc = null;
 function stopLoop() { if (loopSrc) { try { loopSrc.stop(); } catch (e) {} loopSrc = null; } $("loopplay").textContent = "Play my loop"; }
@@ -564,7 +571,7 @@ function makeLoop(rec, seed) {
   const add = (t0, dur, fn) => { const s0 = Math.round(t0*R), n = Math.min(Math.round(dur*R), len - s0); for (let i = 0; i < n; i++) out[s0+i] += fn(i/R); };
   const vary = arr => arr.map(v => { let on = v > 0.5; if (rnd() < 0.08) on = !on; return on; });
   const kick = vary(rec.grid.low), clap = vary(rec.grid.mid), hat = vary(rec.grid.high);
-  const tonic = rec.key ? rec.key.tonic : 9, minor = rec.key ? rec.key.minor : true, sc = minor ? MIN_SC : MAJ_SC;
+  const tonic = rec.key ? rec.key.tonic : 9, scl = scaleOf(rec), minor = scl.id !== "major", sc = scl.iv;
   const bassPcs = rec.bass.length ? rec.bass : [tonic];
   for (let bar = 0; bar < 2; bar++) {
     for (let s = 0; s < 16; s++) {
@@ -600,7 +607,7 @@ function playNote(m) {
 function renderKeyboard(rec) {
   const kb = $("kb"); kb.textContent = ""; kbNotes = [];
   const tonic = rec.key ? rec.key.tonic : 9, minor = rec.key ? rec.key.minor : true;
-  const sc = (minor ? MIN_SC : MAJ_SC).map(i => (tonic + i) % 12), whites = [0,2,4,5,7,9,11], W = 100/14;
+  const scl = scaleOf(rec), sc = scl.iv.map(i => (tonic + i) % 12), whites = [0,2,4,5,7,9,11], W = 100/14;
   let wi = 0;
   for (let m = 48; m < 72; m++) {
     const pc = m % 12, black = !whites.includes(pc), inS = sc.includes(pc), b = document.createElement("button");
@@ -611,7 +618,7 @@ function renderKeyboard(rec) {
     kb.appendChild(b);
   }
   const r = kbNotes.findIndex(m => m % 12 === tonic); if (r > 0) kbNotes = kbNotes.slice(r).concat(kbNotes.slice(0, r));
-  $("kbinfo").textContent = keyName(rec.key) + " · " + sc.map(i => NOTES[i]).join(" ");
+  $("kbinfo").textContent = NOTES[tonic] + " " + scl.label + " · " + sc.map(i => NOTES[i]).join(" ");
 }
 function flash(m) { const b = $("kb").querySelector('[data-m="' + m + '"]'); if (b) { b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 160); } }
 $("kb").addEventListener("pointerdown", e => { const b = e.target.closest(".k"); if (!b || b.disabled) return; e.preventDefault(); playNote(+b.dataset.m); flash(+b.dataset.m); });
@@ -623,20 +630,34 @@ addEventListener("keydown", e => {
 });
 function promptOf(rec) {
   const g = rec.fusion || $("aigenre").value, inst = $("aiinst").checked, on = a => a.map(v => v > 0.5);
-  const k = on(rec.grid.low), c = on(rec.grid.mid), h = on(rec.grid.high), parts = [g, Math.round(rec.bpm) + " BPM"];
-  if (rec.key) parts.push(NOTES[rec.key.tonic] + (rec.key.minor ? " minor" : " major"));
+  const k = on(rec.grid.low), c = on(rec.grid.mid), h = on(rec.grid.high), parts = [g, Math.round(g.includes("Hard Techno") && rec.bpm < 100 ? rec.bpm*2 : rec.bpm) + " BPM"];   // hard techno is often read at half speed
+  if (rec.key) parts.push(NOTES[rec.key.tonic] + (scaleOf(rec).id === "phrygian" ? " Phrygian, dark flat-second melody" : rec.key.minor ? " minor" : " major"));
   parts.push([0,4,8,12].every(i => k[i]) ? "four-on-the-floor kick" : "syncopated kick pattern");
   if (c[4] && c[12]) parts.push("claps on 2 and 4"); else if (c.filter(Boolean).length >= 3) parts.push("busy percussion");
   const hc = h.filter(Boolean).length; if (hc >= 6) parts.push("rolling shakers"); else if (hc >= 3) parts.push("offbeat shakers");
-  if (rec.bass.length) parts.push((g.includes("Amapiano") ? "log drum bassline on " : "bassline on ") + rec.bass.map(i => NOTES[i]).join(", "));
+  const ph = g.includes("Phonk");
+  const rg = g.includes("Reggaeton");
+  if (rg) parts.push("dembow riddim (boom-ch-boom-chick), perreo groove, snappy snare and rimshots");
+  if (g.includes("Drift Phonk")) parts.push("fast aggressive drift phonk, rapid cowbell riff, overdriven 808 slides");
+  if (g.includes("UK Garage")) parts.push("2-step garage swing, shuffled hi-hats, chopped pitched diva vocals, wobbling organ bassline");
+  if (g.includes("Melodic Techno")) parts.push("hypnotic arpeggiated synth lead, emotional evolving pads, long cinematic build-ups");
+  if (g.includes("Hard Techno")) parts.push("pounding distorted kick, rumbling industrial bass, raw rave stabs, relentless energy");
+  if (g.includes("Guaracha")) parts.push("Colombian guaracha (aleteo) rhythm, tribal Latin percussion, energetic horn stabs");
+  if (rec.bass.length) parts.push((g.includes("Amapiano") ? "log drum bassline on " : ph ? "heavy distorted 808 bass on " : rg ? "deep 808 sub bass on " : "bassline on ") + rec.bass.map(i => NOTES[i]).join(", "));
+  if (ph) parts.push(g.includes("Brazilian") ? "cowbell melody, chopped funk vocal samples" : "cowbell melody, dark Memphis-style atmosphere");
   parts.push(rec.centroid < 900 ? "dark, deep, bass-heavy mix" : rec.centroid < 1500 ? "warm, balanced mix" : "bright, crisp mix");
   parts.push(rec.energy <= 3 ? "laid-back mood" : rec.energy <= 6 ? "groovy mid-energy" : "high-energy peak-time");
+  if ($("aislow").checked) parts.push("slowed + reverb, pitched down, heavy reverb tail, dreamy and hazy");
   parts.push(inst ? "instrumental" : "with vocals");
   return parts.join(", ");
 }
 function renderPrompt() { if (recCur) $("aiprompt").value = promptOf(recCur); }
 $("aigenre").addEventListener("change", renderPrompt);
+$("kbmode").addEventListener("change", () => { if (!recCur) return; const was = !!loopSrc; renderKeyboard(recCur); renderPrompt();
+  const scl = scaleOf(recCur), f = $("recfacts").querySelector("span"); if (f && recCur.key) f.lastChild.textContent = scl.iv.map(i => NOTES[(recCur.key.tonic + i) % 12]).join(" ") + (scl.id === "phrygian" ? " (Phrygian)" : "");
+  if (was) { stopLoop(); $("loopplay").click(); } });
 $("aiinst").addEventListener("change", renderPrompt);
+$("aislow").addEventListener("change", renderPrompt);
 $("aicopy").addEventListener("click", () => {
   const t = $("aiprompt"), b = $("aicopy"), label = b.textContent, done = msg => { b.textContent = msg; setTimeout(() => b.textContent = label, 1600); };
   const fallback = () => { t.focus(); t.select(); done("Selected. Copy it manually."); };
@@ -662,7 +683,7 @@ function blendOf(A, B, w, ga, gb) {
   return { bpm: Math.round(((1 - w)*bA + w*bB)*10)/10, key, bass: bass.length ? bass : [tonic],
     grid: { low: mix(A.grid.low, B.grid.low), mid: mix(A.grid.mid, B.grid.mid), high: mix(A.grid.high, B.grid.high) },
     energy: Math.round((1 - w)*A.energy + w*B.energy), centroid: (1 - w)*A.centroid + w*B.centroid,
-    fusion: ga === gb ? ga : ga + " x " + gb + " fusion" };
+    fusion: ga === gb ? ga : ga + " x " + gb + " fusion", phrygian: !!(w <= 0.5 ? A : B).phrygian };
 }
 function doBlend(scroll) {
   if (!(blendSrc.a && blendSrc.b)) { $("blstatus").textContent = "Choose two tracks first."; return; }
@@ -679,7 +700,21 @@ $("blgo").addEventListener("click", () => doBlend(true));
 $("blw").addEventListener("input", () => { const v = +$("blw").value; $("blwv").textContent = (100 - v) + " / " + v; if (blendSrc.a && blendSrc.b) doBlend(false); });
 $("blga").addEventListener("change", () => { if (recCur && recCur.fusion) doBlend(false); });
 $("blgb").addEventListener("change", () => { if (recCur && recCur.fusion) doBlend(false); });
+function styleOf(rec) {   // rough guess from tempo, rhythm and tone: [best, runner-up]
+  const b = rec.bpm, on = a => a.map(v => v > 0.5), k = on(rec.grid.low), m = on(rec.grid.mid);
+  const four = [0,4,8,12].every(i => k[i]), dark = rec.centroid < 900, minor = !!(rec.key && rec.key.minor), e = rec.energy;
+  const phonk = rec.phrygian ? "Brazilian Phonk" : "Phonk";
+  if (b >= 140) return ["Hard Techno", "Techno"];
+  if (b < 90 && e >= 8 && four) return ["Hard Techno", phonk];
+  if (b < 100) return [3,6,11,14].filter(i => m[i]).length >= 3 ? ["Reggaeton", phonk] : [phonk, "Reggaeton"];
+  if (b < 108) return [phonk, "Reggaeton"];
+  if (b < 117) return dark && e >= 7 ? ["Brazilian Phonk", "Amapiano"] : ["Amapiano", "Brazilian Phonk"];
+  if (b < 125) return minor && e <= 6 ? ["Melodic Techno", "Afro House"] : ["Afro House", "Melodic Techno"];
+  if (b < 131) return four ? ["Tech House", "Guaracha"] : dark ? ["Drift Phonk", "Brazilian Funk"] : ["Brazilian Funk", "Drift Phonk"];
+  return four ? ["Techno", "UK Garage"] : ["UK Garage", "Brazilian Funk"];
+}
 function renderRecipe(rec, name) {
+  if ($("kbmode")) $("kbmode").value = "auto";
   stopLoop(); recCur = rec; loopSeed = 1;
   $("recname").textContent = name; const st = $("recstats"); st.textContent = "";
   const tile = (cls, label, val, sub) => { const d = document.createElement("div"); d.className = "stat " + cls;
@@ -687,10 +722,11 @@ function renderRecipe(rec, name) {
   tile("", "Tempo", rec.bpm.toFixed(1), "BPM");
   tile("cam", "Key", keyName(rec.key), camOf(rec.key) + " · " + keyLong(rec.key));
   tile("", "Energy", rec.energy + "/10", "approx.");
-  const sc = rec.key ? (rec.key.minor ? MIN_SC : MAJ_SC).map(i => NOTES[(rec.key.tonic + i) % 12]).join(" ") : "—";
+  const scl = scaleOf(rec), sc = rec.key ? scl.iv.map(i => NOTES[(rec.key.tonic + i) % 12]).join(" ") + (scl.id === "phrygian" ? " (Phrygian)" : "") : "—";
   const bright = rec.centroid < 900 ? "Dark, bass-heavy" : rec.centroid < 1500 ? "Balanced" : "Bright, lots of highs";
   const f = $("recfacts"); f.textContent = "";
-  for (const [k, v] of [["Notes you can use", sc], ["Bass notes", rec.bass.map(i => NOTES[i]).join(" · ") || "—"], ["Sound", bright]]) {
+  const sty = styleOf(rec); if (!rec.fusion && [...$("aigenre").options].some(x => x.value === sty[0])) $("aigenre").value = sty[0];
+  for (const [k, v] of [["Likely style", sty[0] + "  (or " + sty[1] + ")"], ["Notes you can use", sc], ["Bass notes", rec.bass.map(i => NOTES[i]).join(" · ") || "—"], ["Sound", bright]]) {
     const row = document.createElement("span"); const b = document.createElement("b"); b.textContent = k + ": "; row.append(b, document.createTextNode(v)); f.appendChild(row); }
   renderKeyboard(rec);
   $("aiprompt").value = promptOf(rec);
