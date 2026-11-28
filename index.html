@@ -321,7 +321,7 @@ async function tempoOf(x) {
   const W = 16, o = new Float32Array(frames); let acc = 0;
   for (let t = 0; t < frames; t++) { acc += env[t]; if (t >= W) acc -= env[t-W]; o[t] = Math.max(0, env[t] - acc/Math.min(t+1, W)); }
   const acf = lag => { let s = 0; for (let t = lag; t < frames; t++) s += o[t]*o[t-lag]; return s / (frames - lag); };
-  const lo = Math.floor(60*fps/175), hi = Math.ceil(60*fps/75), A = [];
+  const lo = Math.floor(60*fps/160), hi = Math.ceil(60*fps/75), A = [];
   for (let l = lo-1; l <= hi+1; l++) A[l] = acf(l) + 0.5*acf(2*l);
   let best = lo, bv = -1;
   for (let l = lo; l <= hi; l++) { const bpm = 60*fps/l, wgt = Math.exp(-0.5*(Math.log2(bpm/120)/1.2)**2), v = A[l]*wgt; if (v > bv) { bv = v; best = l; } }
