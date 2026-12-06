@@ -219,7 +219,7 @@ ol.how b{font-weight:600}
     <p class="hint">Lit keys fit the key of the track. Play the loop and jam over it. On a computer, play with the keys A S D F G H J K L.</p>
     <div class="aip">
       <div class="kbhead"><b>AI prompt</b><span>Suno · Udio</span></div>
-      <div class="aiopts"><label for="aigenre">Style</label><select id="aigenre"><option>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option></select><label class="chk" for="aiinst"><input type="checkbox" id="aiinst" checked> Instrumental</label><label class="chk" for="aislow"><input type="checkbox" id="aislow"> Slowed + Reverb</label></div>
+      <div class="aiopts"><label for="aigenre">Style</label><select id="aigenre"><option>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option></select><label class="chk" for="aiinst"><input type="checkbox" id="aiinst" checked> Instrumental</label><label class="chk" for="aislow"><input type="checkbox" id="aislow"> Slowed + Reverb</label></div>
       <textarea id="aiprompt" rows="6" readonly aria-label="Prompt"></textarea>
       <div class="actions"><button class="btn" id="aicopy" type="button">Copy prompt</button></div>
       <p class="hint">Paste it into the Style field in Suno (Custom mode) or into Udio. Leave out artist names: these sites usually reject them. Before you release or sell an AI-made track, read the site's terms.</p>
@@ -231,8 +231,8 @@ ol.how b{font-weight:600}
   <section class="panel" aria-labelledby="h-bl">
     <h2 id="h-bl">Recipe blend</h2>
     <p class="hint">Give it two tracks you love, like one Amapiano and one Funk. TrackGene blends their recipes into a new style: a loop, a keyboard and an AI prompt.</p>
-    <div class="blrow"><span class="bltag">A</span><label class="btn" for="bla">First track<input id="bla" type="file" accept="audio/*,video/*"></label><select id="blga" aria-label="Style A"><option selected>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option></select><span class="blname" id="blaname">No track chosen yet</span></div>
-    <div class="blrow"><span class="bltag">B</span><label class="btn" for="blb">Second track<input id="blb" type="file" accept="audio/*,video/*"></label><select id="blgb" aria-label="Style B"><option>Amapiano</option><option selected>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option></select><span class="blname" id="blbname">No track chosen yet</span></div>
+    <div class="blrow"><span class="bltag">A</span><label class="btn" for="bla">First track<input id="bla" type="file" accept="audio/*,video/*"></label><select id="blga" aria-label="Style A"><option selected>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option></select><span class="blname" id="blaname">No track chosen yet</span></div>
+    <div class="blrow"><span class="bltag">B</span><label class="btn" for="blb">Second track<input id="blb" type="file" accept="audio/*,video/*"></label><select id="blgb" aria-label="Style B"><option>Amapiano</option><option selected>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option></select><span class="blname" id="blbname">No track chosen yet</span></div>
     <div class="blmix"><span>A</span><input type="range" id="blw" min="0" max="100" step="5" value="50" aria-label="A / B"><span>B</span><b id="blwv">50 / 50</b></div>
     <div class="actions"><button class="btn primary" id="blgo" type="button">Blend</button></div>
     <p class="status" id="blstatus" aria-live="polite"></p>
@@ -337,7 +337,12 @@ async function tempoOf(x) {
   const cands = [T, ...[0.75, 4/3, 2/3, 1.5].map(r => fold(T*r))], g = cands.map(c => gridFit(o, fps, c));
   let bi = 0; g.forEach((v, i) => { if (v > g[bi]) bi = i; });
   const pick = g[bi] > g[0]*1.1 ? bi : 0; tempoSure = g[pick] >= 4;   // a sharp fit on the grid means a steady, clear beat
-  return pick ? Math.round(cands[pick]*10)/10 : T;
+  // One beat is only about 40 frames, so measure across 8 beats for a finer reading.
+  const K = 8, c8 = Math.round(K*60*fps/cands[pick]), B = j => acf(j) + 0.5*acf(2*j);
+  let b8 = c8, v8 = -1;
+  for (let j = c8 - K; j <= c8 + K; j++) { const v = B(j); if (v > v8) { v8 = v; b8 = j; } }
+  const z0 = B(b8-1), z2 = B(b8+1), dn = z0 - 2*v8 + z2, d8 = dn ? 0.5*(z0 - z2)/dn : 0;
+  return Math.round(600*fps*K/(b8 + Math.max(-0.5, Math.min(0.5, d8))))/10;
 }
 let tempoSure = false;
 function gridFit(o, fps, bpm) {   // how sharply the onsets line up on a 16th-note grid at this tempo, in 8-second windows
@@ -357,17 +362,34 @@ const NOTES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"], SOLF = ["D
 const CAM_MAJ = [8,3,10,5,12,7,2,9,4,11,6,1], CAM_MIN = [5,12,7,2,9,4,11,6,1,8,3,10];
 async function keyOf(x) {
   const n = 4096, frames = Math.floor((x.length - n)/n) + 1; if (frames < 3) return null;
-  const pc = new Int8Array(n/2).fill(-1);
-  for (let k = 1; k < n/2; k++) { const f = k*SR/n; if (f >= 80 && f <= 2000) pc[k] = ((Math.round(12*Math.log2(f/440)) + 69) % 12 + 12) % 12; }
-  const chroma = new Float64Array(12), p = new Float32Array(n/2), step = Math.max(1, Math.floor(frames/400));
-  for (let t = 0; t < frames; t += step) { FFT4096(x, t*n, p); for (let k = 1; k < n/2; k++) if (pc[k] >= 0) chroma[pc[k]] += Math.sqrt(p[k]); if (t % 80 === 0) await tick(); }
-  const corr = (prof, r) => { let mx = 0, my = 0; for (let i = 0; i < 12; i++) { mx += chroma[i]; my += prof[i]; } mx /= 12; my /= 12;
-    let sxy = 0, sx = 0, sy = 0; for (let i = 0; i < 12; i++) { const a = chroma[(i + r) % 12] - mx, b = prof[i] - my; sxy += a*b; sx += a*a; sy += b*b; } return sxy / Math.sqrt(sx*sy || 1); };
+  const spec = new Float64Array(n/2), p = new Float32Array(n/2), step = Math.max(1, Math.floor(frames/400));
+  for (let t = 0; t < frames; t += step) { FFT4096(x, t*n, p); for (let k = 1; k < n/2; k++) spec[k] += Math.sqrt(p[k]); if (t % 80 === 0) await tick(); }
+  const chromaAt = cents => {   // fold the spectrum into 12 notes, with the reference A moved by some cents
+    const ch = new Float64Array(12), ref = 440*Math.pow(2, cents/1200);
+    for (let k = 1; k < n/2; k++) { const f = k*SR/n; if (f >= 80 && f <= 2000) ch[((Math.round(12*Math.log2(f/ref)) + 69) % 12 + 12) % 12] += spec[k]; }
+    return ch; };
+  const corrOf = (ch, prof, r) => { let mx = 0, my = 0; for (let i = 0; i < 12; i++) { mx += ch[i]; my += prof[i]; } mx /= 12; my /= 12;
+    let sxy = 0, sx = 0, sy = 0; for (let i = 0; i < 12; i++) { const a = ch[(i + r) % 12] - mx, b = prof[i] - my; sxy += a*b; sx += a*a; sy += b*b; } return sxy / Math.sqrt(sx*sy || 1); };
+  const topCorr = ch => { let m = -2; for (let r = 0; r < 12; r++) m = Math.max(m, corrOf(ch, MAJ, r), corrOf(ch, MIN, r)); return m; };
+  // Some tracks are not tuned to A = 440 Hz (pitched samples, sped-up edits), so their notes fall between two keys.
+  // Try the tuning in 10-cent steps and keep a shift only when it makes the key clearly easier to read.
+  let chroma = chromaAt(0), shifted = false; const base = topCorr(chroma); let gain = 0.08;
+  // +50 cents is the same as -50 one note higher, so the search stops just below it.
+  for (let c = -50; c < 50; c += 10) { if (!c) continue; const ch = chromaAt(c), top = topCorr(ch), v = top - base; if (v > gain && top >= 0.6) { gain = v; chroma = ch; shifted = true; } }   // the new key must also fit well on its own
+  const corr = (prof, r) => corrOf(chroma, prof, r);
   const all = [];
   for (let r = 0; r < 12; r++) { all.push({ tonic: r, minor: false, r: corr(MAJ, r) }, { tonic: r, minor: true, r: corr(MIN, r) }); }
-  all.sort((p, q) => q.r - p.r); const best = all[0], rel = k => (k.tonic + (k.minor ? 3 : 9)) % 12;
+  all.sort((p, q) => q.r - p.r); let best = all[0]; const rel = k => (k.tonic + (k.minor ? 3 : 9)) % 12;
+  // A key and the key a fifth away share six of seven notes, and a strong dominant often wins the match.
+  // When the two are close, let the one note that tells them apart decide.
+  const sc = k => (k.minor ? MIN_SC : MAJ_SC).map(i => (k.tonic + i) % 12);
+  const near = all.slice(1, 4).find(k => k.minor === best.minor && [5, 7].includes((k.tonic - best.tonic + 12) % 12) && best.r - k.r < 0.1);
+  if (near) { const a = sc(best).find(i => !sc(near).includes(i)), b = sc(near).find(i => !sc(best).includes(i)); if (chroma[b] > chroma[a]) best = near; }
+  // A flat second as loud as the home note cannot sit in a major key: it is the dark Phrygian sound of reggaeton and phonk.
+  const flat2 = k => chroma[(k.tonic + 1) % 12] >= 0.85*chroma[k.tonic];
+  if (!best.minor && flat2(best)) { const m = all.find(k => k.minor && k.tonic === best.tonic); if (m && best.r - m.r < 0.1) best = m; }
   const rival = all.find(k => k !== best && !(k.minor !== best.minor && k.tonic === rel(best)));   // the relative key shares every note, so it is not a rival
-  return { tonic: best.tonic, minor: best.minor, sure: best.r - rival.r >= 0.05 };
+  return { tonic: best.tonic, minor: best.minor, sure: !shifted && best.r - rival.r >= 0.05,   /* a retuned track is never certain */ phry: best.minor && flat2(best) };
 }
 function activePart(x) {   // skip quiet intros and outros: they carry no beat and blur the tempo and key
   const w = SR, n = Math.floor(x.length/w); if (n < 12) return x;
@@ -607,8 +629,11 @@ async function recipeOf(x) {
   const density = [...g.low, ...g.mid, ...g.high].filter(v => v > 0.5).length / 48;
   const energy = Math.max(1, Math.min(10, Math.round(1 + 9*(0.6*density + 0.4*Math.max(0, Math.min(1, (rms + 30)/24))))));
   const centroid = cD ? cN/cD*SR/n : 0;
-  const phrygian = !!(key && key.minor && bass.includes((key.tonic + 1) % 12));   // flat 2nd in the bass = dark Phrygian sound (phonk)
-  return { bpm, bpmSure, key, bass, grid: g, energy, centroid, phrygian };
+  const phrygian = !!(key && key.minor && (key.phry || bass.includes((key.tonic + 1) % 12)));   // flat 2nd in the bass = dark Phrygian sound (phonk)
+  // Does the kick also land halfway between beats? Then a slow reading is really double speed (hard techno at 150-160).
+  const ac = l => { const l0 = Math.floor(l), f = l - l0, a = j => { let s = 0; for (let t = j; t < frames; t++) s += oL[t]*oL[t-j]; return s/(frames - j); }; return (1 - f)*a(l0) + f*a(l0 + 1); };
+  const halfKick = ac(beat/2)/(ac(beat) || 1);
+  return { bpm, bpmSure, key, bass, grid: g, energy, centroid, phrygian, halfKick };
 }
 let recCur = null, loopSeed = 1, loopSrc = null;
 function stopLoop() { if (loopSrc) { try { loopSrc.stop(); } catch (e) {} loopSrc = null; } $("loopplay").textContent = "Play my loop"; }
@@ -676,7 +701,7 @@ addEventListener("keydown", e => {
 });
 function promptOf(rec) {
   const g = rec.fusion || $("aigenre").value, inst = $("aiinst").checked, on = a => a.map(v => v > 0.5);
-  const k = on(rec.grid.low), c = on(rec.grid.mid), h = on(rec.grid.high), parts = [g, Math.round(g.includes("Hard Techno") && rec.bpm < 100 ? rec.bpm*2 : rec.bpm) + " BPM"];   // hard techno is often read at half speed
+  const k = on(rec.grid.low), c = on(rec.grid.mid), h = on(rec.grid.high), parts = [g, Math.round(/Hard Techno|Drum & Bass|Trap/.test(g) && rec.bpm < 100 ? rec.bpm*2 : rec.bpm) + " BPM"];   // hard techno, drum & bass and trap are often read at half speed
   if (rec.key) parts.push(NOTES[rec.key.tonic] + (scaleOf(rec).id === "phrygian" ? " Phrygian, dark flat-second melody" : rec.key.minor ? " minor" : " major"));
   parts.push([0,4,8,12].every(i => k[i]) ? "four-on-the-floor kick" : "syncopated kick pattern");
   if (c[4] && c[12]) parts.push("claps on 2 and 4"); else if (c.filter(Boolean).length >= 3) parts.push("busy percussion");
@@ -688,8 +713,13 @@ function promptOf(rec) {
   if (g.includes("UK Garage")) parts.push("2-step garage swing, shuffled hi-hats, chopped pitched diva vocals, wobbling organ bassline");
   if (g.includes("Melodic Techno")) parts.push("hypnotic arpeggiated synth lead, emotional evolving pads, long cinematic build-ups");
   if (g.includes("Hard Techno")) parts.push("pounding distorted kick, rumbling industrial bass, raw rave stabs, relentless energy");
+  if (g.includes("Afrobeats")) parts.push("Nigerian afrobeats groove, syncopated afro percussion and shakers, highlife guitar licks, smooth sung hooks");
+  if (g.includes("Organic House")) parts.push("organic house, hand drums and bongos, ethnic flute and plucked strings, warm rolling bassline, sunset rooftop mood");
+  if (g.includes("Drum & Bass")) parts.push("drum and bass, fast chopped breakbeat drums, rolling reese bass, big drop");
+  if (g.includes("Hip-Hop")) parts.push("hip-hop beat, punchy kick and hard snare on 2 and 4, sampled chops, head-nodding bounce");
+  if (g.includes("Trap")) parts.push("trap beat, rapid hi-hat rolls, booming 808 glides, snare on beat 3, dark synths");
   if (g.includes("Guaracha")) parts.push("Colombian guaracha (aleteo) rhythm, tribal Latin percussion, energetic horn stabs");
-  if (rec.bass.length) parts.push((g.includes("Amapiano") ? "log drum bassline on " : ph ? "heavy distorted 808 bass on " : rg ? "deep 808 sub bass on " : "bassline on ") + rec.bass.map(i => NOTES[i]).join(", "));
+  if (rec.bass.length) parts.push((g.includes("Amapiano") ? "log drum bassline on " : ph || g.includes("Trap") ? "heavy distorted 808 bass on " : rg || g.includes("Hip-Hop") ? "deep 808 sub bass on " : "bassline on ") + rec.bass.map(i => NOTES[i]).join(", "));
   if (ph) parts.push(g.includes("Brazilian") ? "cowbell melody, chopped funk vocal samples" : "cowbell melody, dark Memphis-style atmosphere");
   parts.push(rec.centroid < 900 ? "dark, deep, bass-heavy mix" : rec.centroid < 1500 ? "warm, balanced mix" : "bright, crisp mix");
   parts.push(rec.energy <= 3 ? "laid-back mood" : rec.energy <= 6 ? "groovy mid-energy" : "high-energy peak-time");
@@ -750,14 +780,26 @@ function styleOf(rec) {   // rough guess from tempo, rhythm and tone: [best, run
   const b = rec.bpm, on = a => a.map(v => v > 0.5), k = on(rec.grid.low), m = on(rec.grid.mid);
   const four = [0,4,8,12].every(i => k[i]), dark = rec.centroid < 900, minor = !!(rec.key && rec.key.minor), e = rec.energy;
   const phonk = rec.phrygian ? "Brazilian Phonk" : "Phonk";
-  if (b >= 140) return ["Hard Techno", "Techno"];
+  if (b >= 140) return four ? ["Hard Techno", "Techno"] : ["Trap", "Hard Techno"];   // trap at 140-160 has no steady kick
   if (b < 90 && e >= 8 && four) return ["Hard Techno", phonk];
-  if (b < 100) return [3,6,11,14].filter(i => m[i]).length >= 3 ? ["Reggaeton", phonk] : [phonk, "Reggaeton"];
-  if (b < 108) return [phonk, "Reggaeton"];
+  // Hard techno at 150-160 reads at half speed with a kick on every eighth note of the slow grid.
+  if (b < 100 && ([0,2,4,6,8,10,12,14].filter(i => k[i]).length >= 7 || rec.halfKick >= 0.82)) return ["Hard Techno", "Techno"];
+  // Drift phonk runs at 160-180, so it reads at half speed (80-92). Its kick can land on every beat, but it has no dembow off-beats.
+  if (b < 92 && [3,6,7,11,14,15].filter(i => m[i]).length < 2) return ["Drift Phonk", phonk];
+  // Phonk and reggaeton are dark and bass-heavy; a brighter slow beat with no steady kick is hip-hop or trap.
+  if (b < 100 && !four && !dark) return ["Hip-Hop", "Trap"];
+  if (b < 100) return four || [3,6,11,14].filter(i => m[i]).length >= 3 ? ["Reggaeton", phonk] : [phonk, "Reggaeton"];   // dembow keeps a kick on every beat; slow phonk does not
+  if (b < 108) return dark ? [phonk, "Reggaeton"] : ["Afrobeats", "Reggaeton"];   // afrobeats is warm and bright, phonk is dark
   if (b < 119) return dark && e >= 7 ? ["Brazilian Phonk", "Amapiano"] : ["Amapiano", "Brazilian Phonk"];
-  if (b < 125) return minor && e <= 6 ? ["Melodic Techno", "Afro House"] : ["Afro House", "Melodic Techno"];
-  if (b < 131) return four ? ["Tech House", "Guaracha"] : dark ? ["Drift Phonk", "Brazilian Funk"] : ["Brazilian Funk", "Drift Phonk"];
-  return four ? ["Techno", "UK Garage"] : ["UK Garage", "Brazilian Funk"];
+  if (b < 125) return !four && dark ? ["Phonk", "Drift Phonk"] : minor && e <= 6 ? ["Melodic Techno", "Afro House"] : minor ? ["Afro House", "Melodic Techno"] : ["Afro House", "Organic House"];   // house and techno keep a kick on every beat; phonk does not
+  // Guaracha adds extra kicks between the beats; melodic techno keeps a clean, heavy kick on every beat in a minor key.
+  if (b < 131 && four && [2,3,6,7,10,11,14,15].some(i => k[i])) return ["Guaracha", "Tech House"];
+  if (b < 131 && four && minor && Math.min(...[0,4,8,12].map(i => rec.grid.low[i])) >= 0.8) return ["Melodic Techno", "Tech House"];
+  if (b < 131) return four ? (dark && minor ? ["Brazilian Phonk", "Tech House"] : ["Tech House", "Guaracha"]) : dark && minor ? ["Drift Phonk", "Brazilian Phonk"] : minor ? ["Brazilian Funk", "Drift Phonk"] : ["Tech House", "Brazilian Funk"];   // phonk is almost always minor
+  // Techno sits in minor keys; garage often does not. A very deep, dark sound is techno even when the key reads major
+  // or the kick drops out in long breakdowns; garage is brighter.
+  if (rec.centroid < 400) return ["Techno", "Hard Techno"];
+  return four ? (minor ? ["Techno", "UK Garage"] : ["UK Garage", "Techno"]) : b < 136 ? ["Brazilian Funk", "UK Garage"] : ["UK Garage", "Brazilian Funk"];
 }
 function renderRecipe(rec, name) {
   if ($("kbmode")) $("kbmode").value = "auto";
@@ -766,7 +808,9 @@ function renderRecipe(rec, name) {
   const tile = (cls, label, val, sub) => { const d = document.createElement("div"); d.className = "stat " + cls;
     const a = document.createElement("span"); a.textContent = label; const b = document.createElement("b"); b.textContent = val; const c = document.createElement("small"); c.textContent = sub; d.append(a, b, c); st.appendChild(d); };
   tile("", "Tempo", rec.bpm.toFixed(1), "BPM" + (rec.bpmSure === false ? " · "+"check by ear" : ""));
-  tile("cam", "Key", keyName(rec.key), camOf(rec.key) + " · " + keyLong(rec.key) + (rec.key && rec.key.sure === false ? " · "+"check by ear" : ""));
+  // Drift phonk's cowbell rings out of tune with the scale, so its key is never certain.
+  const keyDoubt = rec.key && (rec.key.sure === false || styleOf(rec)[0] === "Drift Phonk");
+  tile("cam", "Key", keyName(rec.key), camOf(rec.key) + " · " + keyLong(rec.key) + (keyDoubt ? " · "+"check by ear" : ""));
   bpmFix($("recfix"), rec, () => renderRecipe(rec, name));
   tile("", "Energy", rec.energy + "/10", "approx.");
   const scl = scaleOf(rec), sc = rec.key ? scl.iv.map(i => NOTES[(rec.key.tonic + i) % 12]).join(" ") + (scl.id === "phrygian" ? " (Phrygian)" : "") : "—";
