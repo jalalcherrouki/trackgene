@@ -219,7 +219,7 @@ ol.how b{font-weight:600}
     <p class="hint">Lit keys fit the key of the track. Play the loop and jam over it. On a computer, play with the keys A S D F G H J K L.</p>
     <div class="aip">
       <div class="kbhead"><b>AI prompt</b><span>Suno · Udio</span></div>
-      <div class="aiopts"><label for="aigenre">Style</label><select id="aigenre"><option>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option></select><label class="chk" for="aiinst"><input type="checkbox" id="aiinst" checked> Instrumental</label><label class="chk" for="aislow"><input type="checkbox" id="aislow"> Slowed + Reverb</label></div>
+      <div class="aiopts"><label for="aigenre">Style</label><select id="aigenre"><option>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option><option>Deep House</option><option>Nu-Disco</option><option>Big Room</option><option>Trance</option><option>Dancehall</option></select><label class="chk" for="aiinst"><input type="checkbox" id="aiinst" checked> Instrumental</label><label class="chk" for="aislow"><input type="checkbox" id="aislow"> Slowed + Reverb</label></div>
       <textarea id="aiprompt" rows="6" readonly aria-label="Prompt"></textarea>
       <div class="actions"><button class="btn" id="aicopy" type="button">Copy prompt</button></div>
       <p class="hint">Paste it into the Style field in Suno (Custom mode) or into Udio. Leave out artist names: these sites usually reject them. Before you release or sell an AI-made track, read the site's terms.</p>
@@ -231,8 +231,8 @@ ol.how b{font-weight:600}
   <section class="panel" aria-labelledby="h-bl">
     <h2 id="h-bl">Recipe blend</h2>
     <p class="hint">Give it two tracks you love, like one Amapiano and one Funk. TrackGene blends their recipes into a new style: a loop, a keyboard and an AI prompt.</p>
-    <div class="blrow"><span class="bltag">A</span><label class="btn" for="bla">First track<input id="bla" type="file" accept="audio/*,video/*"></label><select id="blga" aria-label="Style A"><option selected>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option></select><span class="blname" id="blaname">No track chosen yet</span></div>
-    <div class="blrow"><span class="bltag">B</span><label class="btn" for="blb">Second track<input id="blb" type="file" accept="audio/*,video/*"></label><select id="blgb" aria-label="Style B"><option>Amapiano</option><option selected>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option></select><span class="blname" id="blbname">No track chosen yet</span></div>
+    <div class="blrow"><span class="bltag">A</span><label class="btn" for="bla">First track<input id="bla" type="file" accept="audio/*,video/*"></label><select id="blga" aria-label="Style A"><option selected>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option><option>Deep House</option><option>Nu-Disco</option><option>Big Room</option><option>Trance</option><option>Dancehall</option></select><span class="blname" id="blaname">No track chosen yet</span></div>
+    <div class="blrow"><span class="bltag">B</span><label class="btn" for="blb">Second track<input id="blb" type="file" accept="audio/*,video/*"></label><select id="blgb" aria-label="Style B"><option>Amapiano</option><option selected>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option><option>Deep House</option><option>Nu-Disco</option><option>Big Room</option><option>Trance</option><option>Dancehall</option></select><span class="blname" id="blbname">No track chosen yet</span></div>
     <div class="blmix"><span>A</span><input type="range" id="blw" min="0" max="100" step="5" value="50" aria-label="A / B"><span>B</span><b id="blwv">50 / 50</b></div>
     <div class="actions"><button class="btn primary" id="blgo" type="button">Blend</button></div>
     <p class="status" id="blstatus" aria-live="polite"></p>
@@ -718,6 +718,11 @@ function promptOf(rec) {
   if (g.includes("Drum & Bass")) parts.push("drum and bass, fast chopped breakbeat drums, rolling reese bass, big drop");
   if (g.includes("Hip-Hop")) parts.push("hip-hop beat, punchy kick and hard snare on 2 and 4, sampled chops, head-nodding bounce");
   if (g.includes("Trap")) parts.push("trap beat, rapid hi-hat rolls, booming 808 glides, snare on beat 3, dark synths");
+  if (g.includes("Deep House")) parts.push("deep house, warm chords and Rhodes, soulful vocal chops, round sub bass, smooth late-night groove");
+  if (g.includes("Nu-Disco")) parts.push("nu-disco, funky slap bassline, disco strings, filtered guitar licks, groovy four-on-the-floor");
+  if (g.includes("Big Room")) parts.push("big room festival EDM, huge build-up and snare roll, massive drop, punchy distorted kick, bright lead");
+  if (g.includes("Trance")) parts.push("uplifting trance, soaring supersaw lead, rolling offbeat bassline, long euphoric breakdown");
+  if (g.includes("Dancehall")) parts.push("Jamaican dancehall riddim, bouncy syncopated drums, deep sub bass, toasting vocal style");
   if (g.includes("Guaracha")) parts.push("Colombian guaracha (aleteo) rhythm, tribal Latin percussion, energetic horn stabs");
   if (rec.bass.length) parts.push((g.includes("Amapiano") ? "log drum bassline on " : ph || g.includes("Trap") ? "heavy distorted 808 bass on " : rg || g.includes("Hip-Hop") ? "deep 808 sub bass on " : "bassline on ") + rec.bass.map(i => NOTES[i]).join(", "));
   if (ph) parts.push(g.includes("Brazilian") ? "cowbell melody, chopped funk vocal samples" : "cowbell melody, dark Memphis-style atmosphere");
@@ -783,22 +788,28 @@ function styleOf(rec) {   // rough guess from tempo, rhythm and tone: [best, run
   if (b >= 140) return four ? ["Hard Techno", "Techno"] : ["Trap", "Hard Techno"];   // trap at 140-160 has no steady kick
   if (b < 90 && e >= 8 && four) return ["Hard Techno", phonk];
   // Hard techno at 150-160 reads at half speed with a kick on every eighth note of the slow grid.
-  if (b < 100 && ([0,2,4,6,8,10,12,14].filter(i => k[i]).length >= 7 || rec.halfKick >= 0.82)) return ["Hard Techno", "Techno"];
+  if (b < 100 && [0,2,4,6,8,10,12,14].filter(i => k[i]).length >= 7) return ["Hard Techno", "Techno"];
+  // Busy bass between the beats at half speed: drum & bass sits at 170-180 (reads 84-90), hard techno at 150-165 (reads 75-83).
+  if (b < 100 && rec.halfKick >= 0.82) return b >= 84 ? ["Drum & Bass", "Hard Techno"] : ["Hard Techno", "Drum & Bass"];
   // Drift phonk runs at 160-180, so it reads at half speed (80-92). Its kick can land on every beat, but it has no dembow off-beats.
   if (b < 92 && [3,6,7,11,14,15].filter(i => m[i]).length < 2) return ["Drift Phonk", phonk];
   // Phonk and reggaeton are dark and bass-heavy; a brighter slow beat with no steady kick is hip-hop or trap.
   if (b < 100 && !four && !dark) return ["Hip-Hop", "Trap"];
-  if (b < 100) return four || [3,6,11,14].filter(i => m[i]).length >= 3 ? ["Reggaeton", phonk] : [phonk, "Reggaeton"];   // dembow keeps a kick on every beat; slow phonk does not
-  if (b < 108) return dark ? [phonk, "Reggaeton"] : ["Afrobeats", "Reggaeton"];   // afrobeats is warm and bright, phonk is dark
+  if (b < 100) return four || [3,6,11,14].filter(i => m[i]).length >= 3 ? ["Reggaeton", "Dancehall"] : [phonk, "Reggaeton"];   // dembow keeps a kick on every beat; slow phonk does not
+  // At 100-108 a dark minor beat with no steady kick is usually hip-hop; phonk mostly runs faster or at half speed.
+  if (b < 108) return dark && minor ? (four ? [phonk, "Reggaeton"] : ["Hip-Hop", phonk]) : ["Afrobeats", "Reggaeton"];   // phonk is dark and minor; afrobeats is often in a major key even when bass-heavy
   if (b < 119) return dark && e >= 7 ? ["Brazilian Phonk", "Amapiano"] : ["Amapiano", "Brazilian Phonk"];
-  if (b < 125) return !four && dark ? ["Phonk", "Drift Phonk"] : minor && e <= 6 ? ["Melodic Techno", "Afro House"] : minor ? ["Afro House", "Melodic Techno"] : ["Afro House", "Organic House"];   // house and techno keep a kick on every beat; phonk does not
+  if (b < 125) return !four && dark ? ["Phonk", "Drift Phonk"] : minor && e <= 6 ? ["Melodic Techno", "Afro House"] : minor ? ["Afro House", "Melodic Techno"] : dark ? ["Afro House", "Organic House"] : ["Deep House", "Nu-Disco"];   // house and techno keep a kick on every beat; phonk does not
   // Guaracha adds extra kicks between the beats; melodic techno keeps a clean, heavy kick on every beat in a minor key.
   if (b < 131 && four && [2,3,6,7,10,11,14,15].some(i => k[i])) return ["Guaracha", "Tech House"];
+  if (b < 131 && four && !minor && rec.centroid >= 1500 && e >= 8) return ["Big Room", "Tech House"];
   if (b < 131 && four && minor && Math.min(...[0,4,8,12].map(i => rec.grid.low[i])) >= 0.8) return ["Melodic Techno", "Tech House"];
   if (b < 131) return four ? (dark && minor ? ["Brazilian Phonk", "Tech House"] : ["Tech House", "Guaracha"]) : dark && minor ? ["Drift Phonk", "Brazilian Phonk"] : minor ? ["Brazilian Funk", "Drift Phonk"] : ["Tech House", "Brazilian Funk"];   // phonk is almost always minor
   // Techno sits in minor keys; garage often does not. A very deep, dark sound is techno even when the key reads major
   // or the kick drops out in long breakdowns; garage is brighter.
   if (rec.centroid < 400) return ["Techno", "Hard Techno"];
+  // Trance is bright and minor with a steady kick; big room is bright, loud and festival-sized.
+  if (four && minor && rec.centroid >= 900) return ["Trance", "Techno"];
   return four ? (minor ? ["Techno", "UK Garage"] : ["UK Garage", "Techno"]) : b < 136 ? ["Brazilian Funk", "UK Garage"] : ["UK Garage", "Brazilian Funk"];
 }
 function renderRecipe(rec, name) {
