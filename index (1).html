@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TrackGene</title>
+<meta name="description" content="DJ assistant: BPM, key, Camelot mix matches and the recipe of any track.">
+<meta name="theme-color" content="#0D1211">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow RTL column — listen panel first, then the fingerprint view, then the song library and the method. */
+:root{
+  --bg:#F1F4F2; --surface:#FFFFFF; --ink:#131B19; --muted:#5A6661; --line:#D8DFDB;
+  --accent:#1D46C8; --accent-ink:#FFFFFF; --peak:#C97C06; --good:#1C7A4C; --warn:#A9501A;
+  --key:#EEF1F8; --key-ink:#131B19;
+  --display:"Space Grotesk","Inter Display","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1211; --surface:#151C1B; --ink:#E7EDEA; --muted:#93A09B; --line:#26302E;
+  --accent:#7D9BFF; --accent-ink:#0D1211; --peak:#F2B544; --good:#5CC795; --warn:#F09A62; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1211; --surface:#151C1B; --ink:#E7EDEA; --muted:#93A09B; --line:#26302E;
+  --accent:#7D9BFF; --accent-ink:#0D1211; --peak:#F2B544; --good:#5CC795; --warn:#F09A62; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:700;font-size:44px;line-height:1;letter-spacing:0}
+.brand small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--muted);letter-spacing:.08em;margin-inline-start:10px;text-transform:uppercase}
+.tag{color:var(--muted);margin:0;max-width:40ch}
+h2{font-family:var(--display);font-weight:600;font-size:19px;margin:0;text-wrap:balance}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.listen{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+@media (max-width:520px){.listen{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.orb{position:relative;width:132px;height:132px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:600;font-size:17px;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 18%,transparent),0 0 0 18px color-mix(in srgb,var(--accent) 8%,transparent)}
+.orb:focus-visible,button:focus-visible,label.btn:focus-within{outline:3px solid var(--peak);outline-offset:4px}
+.orb.busy{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--accent) 22%,transparent),0 0 0 30px color-mix(in srgb,var(--accent) 6%,transparent)}}
+@media (prefers-reduced-motion:reduce){.orb.busy{animation:none}}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:520px){.actions{justify-content:center}}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:500;padding:8px 14px;border-radius:999px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.status{font-family:var(--mono);font-size:13px;color:var(--muted);min-height:1.4em;margin:0}
+.result{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:16px}
+.result .chip{align-self:flex-start;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+.chip.ok{color:var(--good)} .chip.no{color:var(--warn)} .chip.ex{color:var(--muted)}
+.song{font-family:var(--display);font-size:26px;font-weight:600;line-height:1.25;margin:0;text-wrap:balance}
+.artist{color:var(--muted);margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--muted);margin:4px 0 0}
+.facts b{font-family:var(--mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--good);width:0;transition:width .4s}
+.specbox{position:relative;width:100%;aspect-ratio:3/1;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.specbox canvas{width:100%;height:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.legend .p::before{background:var(--peak)} .legend .m::before{background:var(--accent)} .legend .s::before{background:color-mix(in srgb,var(--accent) 35%,transparent);border-radius:2px}
+.libhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.tablewrap{overflow-x:auto}
+th{font-weight:500;font-size:12px;color:var(--muted);text-align:start;padding:6px 8px;border-bottom:1px solid var(--line);letter-spacing:.02em}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+td .t{font-weight:600} td .a{font-size:12px;color:var(--muted)}
+.x{border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;padding:4px 8px;border-radius:6px}
+.x:hover{color:var(--warn)}
+.empty{color:var(--muted);font-size:14px;margin:0}
+ol.how{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:10px}
+ol.how li::marker{font-family:var(--mono);color:var(--accent)}
+ol.how b{font-weight:600}
+.lat{font-family:var(--mono);font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+.djpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.djpick select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;max-width:100%;flex:1}
+.djpick select:focus-visible{outline:3px solid var(--peak);outline-offset:2px}
+.djstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bpmfix{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.bpmfix select{padding:6px 8px;font-size:13px;margin-inline-start:4px}
+.bpmfix .btn{padding:6px 12px;font-size:13px;min-height:0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}
+.stat b{font-family:var(--mono);font-size:24px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+.stat small{font-size:12px;color:var(--muted)}
+.stat.cam b{color:var(--accent)}
+.fit{font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid currentColor;display:inline-block;line-height:1.5}
+.fit.best{color:var(--good)} .fit.key{color:var(--accent)} .fit.bpm{color:var(--muted)}
+.recname{font-family:var(--display);font-weight:600;font-size:17px;margin:0}
+.recfacts{margin:0;flex-direction:column;gap:4px}
+.recfacts b{font-family:var(--body);font-weight:600}
+.stepswrap{overflow-x:auto}
+.steps{display:grid;grid-template-columns:52px repeat(16,minmax(14px,1fr));gap:3px;align-items:center;direction:ltr;min-width:300px}
+.steps .lbl{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.steps .c{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.steps .c.q{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
+.steps .c.on{background:var(--accent)}
+.steps .c.soft{background:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.kbhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px}
+.kbhead span{font-family:var(--mono);font-size:12px;color:var(--muted);direction:ltr}
+.kb{position:relative;height:128px;direction:ltr;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.k{position:absolute;top:0;padding:0;border:1px solid var(--line);cursor:pointer;font:600 11px var(--mono);color:var(--muted)}
+.k:focus-visible{outline:3px solid var(--peak);outline-offset:1px;z-index:3}
+.wk{width:calc(100% / 14);height:100%;background:var(--bg);border-radius:0 0 7px 7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-sizing:border-box}
+.wk.in{background:var(--key);color:var(--key-ink)}
+.wk.root{background:color-mix(in srgb,var(--accent) 50%,var(--key))}
+.bk{width:calc(100% / 14 * 0.62);height:60%;z-index:2;background:color-mix(in srgb,var(--ink) 35%,var(--bg));border-radius:0 0 5px 5px;border-color:transparent}
+.bk.in{background:var(--accent)}
+.bk.root{background:var(--peak)}
+.k.out{cursor:default}
+.wk.out{background:var(--line);opacity:.55}
+.bk.out{background:color-mix(in srgb,var(--ink) 30%,var(--bg))}
+.k.on,.wk.on,.bk.on{background:var(--peak);color:var(--key-ink)}
+.aip{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.aiopts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.aiopts select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.aiopts .chk{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+#aiprompt{font:14px/1.5 var(--mono);width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;direction:ltr;text-align:left}
+#aiprompt:focus-visible,.aiopts select:focus-visible{outline:3px solid var(--peak);outline-offset:2px}
+.blrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.blrow select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.bltag{font:700 14px var(--mono);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);flex:none}
+.blname{flex-basis:100%;font-size:13px;color:var(--muted);padding-inline-start:40px;min-width:0;overflow-wrap:anywhere}
+.blmix{display:flex;align-items:center;gap:10px;direction:ltr;font:600 14px var(--mono)}
+.blmix input{flex:1;min-width:0;accent-color:var(--accent)}
+.blmix b{font-weight:500;font-size:13px;color:var(--muted);min-width:70px;text-align:right}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{color:var(--accent-ink);filter:brightness(1.08)}
+</style>
+
+<div class="wrap" dir="ltr">
+  <header>
+    <div class="brand">TrackGene<small>DJ</small></div>
+    <p class="tag">DJ assistant: the BPM and key of every track, what mixes with what, and the recipe of any track you love.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="h-listen" hidden>
+    <h2 id="h-listen" hidden>تعرّف على أغنية</h2>
+    <div class="listen">
+      <label class="orb" id="orb" for="rec">سمّع<br>لنغم<input id="rec" type="file" accept="audio/*" capture style="position:absolute;width:1px;height:1px;opacity:0"></label>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="actions">
+          <label class="btn" for="pick">ختار مقطع صوتي<input id="pick" type="file" accept="audio/*,video/*"></label>
+          <button class="btn" id="demo" type="button">جرّب بمقطع تجريبي</button>
+          <button class="btn" id="play" type="button" hidden>اسمع المقطع</button>
+        </div>
+        <p class="hint">فالتليفون، الدائرة كتحل المسجل: سجّل 5 حتى 10 ثواني وصيفطها. فالبيسي ختار ملف صوتي (MP3، WAV، M4A).</p>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="result" id="result" hidden></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-spec" hidden>
+    <h2 id="h-spec">البصمة ديال المقطع</h2>
+    <div class="specbox"><canvas id="spec" aria-label="Spectrogram ديال المقطع مع القمم"></canvas></div>
+    <div class="legend"><span class="s">الطاقة فكل تردد (spectrogram)</span><span class="p">القمم (constellation)</span><span class="m">القمم اللي تطابقو مع الأغنية</span></div>
+    <p class="lat">0 – 2150 Hz · نافذة 1024 · خطوة 46 ms</p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-lib">
+    <div class="libhead">
+      <h2 id="h-lib">Library</h2>
+      <label class="btn" for="add">Add tracks<input id="add" type="file" accept="audio/*" multiple></label>
+    </div>
+    <p class="hint" id="libnote">Add your tracks and TrackGene finds the BPM and key of each one. Your library stays on this device, and your audio files are never uploaded.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Track</th><th>Length</th><th>BPM</th><th>Key</th><th></th></tr></thead>
+        <tbody id="lib"></tbody>
+      </table>
+    </div>
+    <p class="status" id="libstatus" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-dj">
+    <div class="libhead">
+      <h2 id="h-dj">Mix finder</h2>
+      <label class="btn" for="djfile">Analyze a file<input id="djfile" type="file" accept="audio/*"></label>
+    </div>
+    <p class="hint">Pick a track to see its BPM and key, and the tracks that mix well with it: a compatible key on the Camelot wheel and a tempo within ±6%.</p>
+    <div class="djpick"><label for="djsel">Track</label><select id="djsel"></select></div>
+    <div class="djstats" id="djstats"></div>
+    <div class="bpmfix" id="djfix" hidden></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Mixes with</th><th>BPM</th><th>Key</th><th>Why</th></tr></thead>
+        <tbody id="djmix"></tbody>
+      </table>
+    </div>
+    <p class="status" id="djstatus" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-rec">
+    <div class="libhead">
+      <h2 id="h-rec">Track recipe</h2>
+      <label class="btn" for="recfile">Choose a track or video<input id="recfile" type="file" accept="audio/*,video/*"></label>
+    </div>
+    <p class="hint">Heard a track on TikTok you love? Save the video or record it and drop it here. TrackGene gives you its recipe: tempo, key, notes and rhythm. Then it builds a new loop of your own in the same style.</p>
+    <p class="recname" id="recname"></p>
+    <div class="djstats" id="recstats"></div>
+    <div class="bpmfix" id="recfix" hidden></div>
+    <div class="bpmfix" id="recfix2"></div>
+    <div class="facts recfacts" id="recfacts"></div>
+    <div class="stepswrap"><div class="steps" id="recgrid" aria-label="Drum rhythm over 16 steps"></div></div>
+    <div class="actions">
+      <button class="btn primary" id="loopplay" type="button">Play my loop</button>
+      <button class="btn" id="loopnew" type="button">New variation</button>
+    </div>
+    <div class="kbhead"><b>Scale keyboard</b><span id="kbinfo"></span></div>
+    <div class="aiopts"><label for="kbmode">Scale</label><select id="kbmode"><option value="auto">Auto</option><option value="minor">Minor</option><option value="major">Major</option><option value="phrygian">Phrygian (dark)</option></select></div>
+    <div class="kb" id="kb" role="group" aria-label="Keyboard with only the notes in the key"></div>
+    <p class="hint">Lit keys fit the key of the track. Play the loop and jam over it. On a computer, play with the keys A S D F G H J K L.</p>
+    <div class="aip">
+      <div class="kbhead"><b>AI prompt</b><span>Suno · Udio</span></div>
+      <div class="aiopts"><label for="aigenre">Style</label><select id="aigenre"><option>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option><option>Deep House</option><option>Nu-Disco</option><option>Big Room</option><option>Trance</option><option>Dancehall</option></select><label class="chk" for="aiinst"><input type="checkbox" id="aiinst" checked> Instrumental</label><label class="chk" for="aislow"><input type="checkbox" id="aislow"> Slowed + Reverb</label></div>
+      <textarea id="aiprompt" rows="6" readonly aria-label="Prompt"></textarea>
+      <div class="actions"><button class="btn" id="aicopy" type="button">Copy prompt</button></div>
+      <p class="hint">Paste it into the Style field in Suno (Custom mode) or into Udio. Leave out artist names: these sites usually reject them. Before you release or sell an AI-made track, read the site's terms.</p>
+    </div>
+    <p class="hint">The recipe gives you the ideas behind a track, not its audio. Your loop is built from scratch with the same tempo, key and rhythm, so it is yours. Set the same BPM and key in BandLab or FL Studio Mobile and keep building.</p>
+    <p class="status" id="recstatus" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-bl">
+    <h2 id="h-bl">Recipe blend</h2>
+    <p class="hint">Give it two tracks you love, like one Amapiano and one Funk. TrackGene blends their recipes into a new style: a loop, a keyboard and an AI prompt.</p>
+    <div class="blrow"><span class="bltag">A</span><label class="btn" for="bla">First track<input id="bla" type="file" accept="audio/*,video/*"></label><select id="blga" aria-label="Style A"><option selected>Amapiano</option><option>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option><option>Deep House</option><option>Nu-Disco</option><option>Big Room</option><option>Trance</option><option>Dancehall</option></select><span class="blname" id="blaname">No track chosen yet</span></div>
+    <div class="blrow"><span class="bltag">B</span><label class="btn" for="blb">Second track<input id="blb" type="file" accept="audio/*,video/*"></label><select id="blgb" aria-label="Style B"><option>Amapiano</option><option selected>Brazilian Funk</option><option>Brazilian Phonk</option><option>Phonk</option><option>Drift Phonk</option><option>Reggaeton</option><option>Afro House</option><option>Tech House</option><option>Techno</option><option>Melodic Techno</option><option>Hard Techno</option><option>UK Garage</option><option>Guaracha</option><option>Afrobeats</option><option>Organic House</option><option>Drum &amp; Bass</option><option>Hip-Hop</option><option>Trap</option><option>Deep House</option><option>Nu-Disco</option><option>Big Room</option><option>Trance</option><option>Dancehall</option></select><span class="blname" id="blbname">No track chosen yet</span></div>
+    <div class="blmix"><span>A</span><input type="range" id="blw" min="0" max="100" step="5" value="50" aria-label="A / B"><span>B</span><b id="blwv">50 / 50</b></div>
+    <div class="actions"><button class="btn primary" id="blgo" type="button">Blend</button></div>
+    <p class="status" id="blstatus" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-how" hidden>
+    <h2 id="h-how">كيفاش كتخدم نغم</h2>
+    <ol class="how">
+      <li><b>كنحولو الصوت لـ spectrogram:</b> كنقطعو الصوت لنوافذ صغار ونحسبو الـFFT لكل وحدة، باش نعرفو شحال من طاقة فكل تردد.</li>
+      <li><b>كنختارو القمم:</b> فكل نافذة كناخدو أقوى تردد فكل منطقة. هاد النقط هي "الكوكبة" اللي كتبقى واضحة حتى مع الصداع.</li>
+      <li><b>كنصنعو البصمات:</b> كل قمة كنربطوها مع القمم اللي جاو موراها، وكنحولو (تردد 1، تردد 2، الفرق فالوقت) لرقم واحد (hash).</li>
+      <li><b>كنقلبو فالمكتبة:</b> كنجبدو الأغاني اللي فيها نفس الـhashes، والأغنية اللي بزاف ديال البصمات ديالها جاو بنفس الفرق فالوقت هي الجواب.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+(() => {
+"use strict";
+const SR = 11025, N = 1024, HOP = 512, FAN = 5, MAXDT = 63, SPECBINS = 200;
+const BANDS = [[2,10],[10,20],[20,40],[40,80],[80,160],[160,512]];
+const $ = id => document.getElementById(id);
+
+/* ---------- FFT ---------- */
+const win = new Float32Array(N), rev = new Uint16Array(N), cosT = new Float32Array(N/2), sinT = new Float32Array(N/2);
+for (let i = 0; i < N; i++) { win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(N-1)); let r = 0; for (let b = 0, x = i; b < 10; b++, x >>= 1) r = (r<<1)|(x&1); rev[i] = r; }
+for (let k = 0; k < N/2; k++) { cosT[k] = Math.cos(2*Math.PI*k/N); sinT[k] = Math.sin(2*Math.PI*k/N); }
+const re = new Float32Array(N), im = new Float32Array(N);
+function fftDb(x, off, out) {
+  for (let i = 0; i < N; i++) { re[rev[i]] = x[off+i]*win[i]; im[rev[i]] = 0; }
+  for (let size = 2; size <= N; size <<= 1) {
+    const half = size>>1, step = N/size;
+    for (let i = 0; i < N; i += size) for (let j = 0; j < half; j++) {
+      const k = j*step, a = i+j, b = a+half, c = cosT[k], s = sinT[k];
+      const tr = c*re[b] + s*im[b], ti = c*im[b] - s*re[b];
+      re[b] = re[a]-tr; im[b] = im[a]-ti; re[a] += tr; im[a] += ti;
+    }
+  }
+  for (let k = 0; k < N/2; k++) out[k] = 10*Math.log10(re[k]*re[k] + im[k]*im[k] + 1e-12);
+}
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+/* ---------- Fingerprinting ---------- */
+async function analyze(x, keepSpec, onProg) {
+  const frames = Math.max(0, Math.floor((x.length - N)/HOP) + 1);
+  const db = new Float32Array(N/2), peaks = [], spec = keepSpec ? [] : null;
+  for (let t = 0; t < frames; t++) {
+    fftDb(x, t*HOP, db);
+    if (spec) spec.push(db.slice(0, SPECBINS));
+    let sum = 0; const cand = [];
+    for (const [lo, hi] of BANDS) { let bi = lo, bv = -1e9; for (let k = lo; k < hi; k++) if (db[k] > bv) { bv = db[k]; bi = k; } cand.push([bi, bv]); sum += bv; }
+    const mean = sum/BANDS.length;
+    for (const [f, v] of cand) if (v >= mean && v > -20) peaks.push({ t, f });
+    if (t % 400 === 399) { onProg && onProg(t/frames); await tick(); }
+  }
+  const h = [], tt = [];
+  for (let i = 0; i < peaks.length; i++) {
+    const a = peaks[i]; let n = 0;
+    for (let j = i+1; j < peaks.length && n < FAN; j++) {
+      const dt = peaks[j].t - a.t; if (dt < 1) continue; if (dt > MAXDT) break;
+      h.push(((a.f & 511) << 15) | ((peaks[j].f & 511) << 6) | dt); tt.push(a.t); n++;
+    }
+  }
+  return { hashes: Uint32Array.from(h), times: Uint32Array.from(tt), peaks, spec, frames };
+}
+
+/* ---------- DJ analysis: tempo (BPM) + key ---------- */
+function makeFFT(n) {
+  const bits = Math.log2(n), rv = new Uint32Array(n), c = new Float32Array(n/2), s = new Float32Array(n/2), w = new Float32Array(n), R = new Float32Array(n), I = new Float32Array(n);
+  for (let i = 0; i < n; i++) { w[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(n-1)); let r = 0; for (let b = 0, x = i; b < bits; b++, x >>= 1) r = (r<<1)|(x&1); rv[i] = r; }
+  for (let k = 0; k < n/2; k++) { c[k] = Math.cos(2*Math.PI*k/n); s[k] = Math.sin(2*Math.PI*k/n); }
+  return (x, off, out) => {
+    for (let i = 0; i < n; i++) { R[rv[i]] = (x[off+i] || 0)*w[i]; I[rv[i]] = 0; }
+    for (let size = 2; size <= n; size <<= 1) { const h = size>>1, st = n/size;
+      for (let i = 0; i < n; i += size) for (let j = 0; j < h; j++) { const k = j*st, a = i+j, b = a+h, tr = c[k]*R[b] + s[k]*I[b], ti = c[k]*I[b] - s[k]*R[b]; R[b] = R[a]-tr; I[b] = I[a]-ti; R[a] += tr; I[a] += ti; } }
+    for (let k = 0; k < n/2; k++) out[k] = R[k]*R[k] + I[k]*I[k];
+  };
+}
+const FFT512 = makeFFT(512), FFT4096 = makeFFT(4096);
+async function tempoOf(x) {
+  const H = 128, n = 512, frames = Math.floor((x.length - n)/H) + 1, fps = SR/H;
+  if (frames < fps*4) return null;
+  let prev = new Float32Array(n/2), cur = new Float32Array(n/2); const env = new Float32Array(frames), envL = new Float32Array(frames);
+  for (let t = 0; t < frames; t++) {
+    FFT512(x, t*H, cur); let flux = 0, fl = 0;
+    for (let k = 1; k < n/2; k++) { cur[k] = Math.log(1e-6 + cur[k]); const d = cur[k] - prev[k]; if (d > 0 && t) { flux += d; if (k <= 9) fl += d; } }
+    env[t] = flux; envL[t] = fl; const tmp = prev; prev = cur; cur = tmp;
+    if (t % 3000 === 2999) await tick();
+  }
+  const W = 16, o = new Float32Array(frames), oL = new Float32Array(frames); let acc = 0, accL = 0;
+  for (let t = 0; t < frames; t++) { acc += env[t]; accL += envL[t]; if (t >= W) { acc -= env[t-W]; accL -= envL[t-W]; }
+    o[t] = Math.max(0, env[t] - acc/Math.min(t+1, W)); oL[t] = Math.max(0, envL[t] - accL/Math.min(t+1, W)); }
+  const acf = lag => { let s = 0; for (let t = lag; t < frames; t++) s += o[t]*o[t-lag]; return s / (frames - lag); };
+  const lo = Math.floor(60*fps/160), hi = Math.ceil(60*fps/75), A = [];
+  for (let l = lo-1; l <= hi+1; l++) A[l] = acf(l) + 0.5*acf(2*l);
+  let best = lo, bv = -1;
+  for (let l = lo; l <= hi; l++) { const bpm = 60*fps/l, wgt = Math.exp(-0.5*(Math.log2(bpm/120)/1.2)**2), v = A[l]*wgt; if (v > bv) { bv = v; best = l; } }
+  const y0 = A[best-1], y1 = A[best], y2 = A[best+1], den = y0 - 2*y1 + y2, d = den ? 0.5*(y0 - y2)/den : 0;
+  const T = Math.round(600*fps/(best + Math.max(-0.5, Math.min(0.5, d))))/10;
+  // Swung and triplet grooves (Amapiano log drums, dembow) can fool the autocorrelation into 4/3 or 3/4 of the real tempo.
+  // Check those tempos against a 16th-note grid and switch only when one fits clearly better.
+  const fold = b => { while (b > 160) b /= 2; while (b < 75) b *= 2; return b; };
+  const cands = [T, ...[0.75, 4/3, 2/3, 1.5].map(r => fold(T*r))], g = cands.map(c => gridFit(o, fps, c));
+  let bi = 0; g.forEach((v, i) => { if (v > g[bi]) bi = i; });
+  const pick = g[bi] > g[0]*1.1 ? bi : 0; tempoSure = g[pick] >= 4;   // a sharp fit on the grid means a steady, clear beat
+  // Swung house and garage fit a 16th grid at 3/4 of the real tempo too, so ask the kick drum: it repeats on the real beat.
+  const acfL = l => { const l0 = Math.floor(l), f = l - l0, a = j => { let s = 0; for (let t = j; t < frames; t++) s += oL[t]*oL[t-j]; return s/(frames - j); }; return (1 - f)*a(l0) + f*a(l0 + 1); };
+  const kick = c => [1, 2, 4].reduce((s, k) => s + acfL(k*60*fps/c), 0);
+  let tp = cands[pick]; const kc = [tp, fold(tp*4/3), fold(tp*0.75)], kv = kc.map(kick);
+  let ki = 0; kv.forEach((v, i) => { if (v > kv[ki]) ki = i; });
+  tempoSwing = !!(ki && kv[ki] > 1.3*kv[0]); if (tempoSwing) tp = kc[ki];
+  // One beat is only about 40 frames, so measure across 8 beats for a finer reading.
+  const K = 8, c8 = Math.round(K*60*fps/tp), B = j => acf(j) + 0.5*acf(2*j);
+  let b8 = c8, v8 = -1;
+  for (let j = c8 - K; j <= c8 + K; j++) { const v = B(j); if (v > v8) { v8 = v; b8 = j; } }
+  const z0 = B(b8-1), z2 = B(b8+1), dn = z0 - 2*v8 + z2, d8 = dn ? 0.5*(z0 - z2)/dn : 0;
+  return Math.round(600*fps*K/(b8 + Math.max(-0.5, Math.min(0.5, d8))))/10;
+}
+let tempoSure = false, tempoSwing = false;   // swing: the groove is shuffled (garage, deep house)
+function gridFit(o, fps, bpm) {   // how sharply the onsets line up on a 16th-note grid at this tempo, in 8-second windows
+  const s = fps*60/bpm/4, L = Math.floor(8*fps), out = [];
+  for (let a = 0; a + L < o.length; a += L) {
+    let m = 0; for (let i = a; i < a + L; i++) m += o[i]; m = m/L + 1e-9; let best = 0;
+    for (let ph = 0; ph < s; ph += 0.5) { let v = 0, c = 0;
+      for (let p = ph; p < L - 1; p += s) { const i = a + Math.round(p); if (i <= a || i >= a + L - 1) continue; v += Math.max(o[i-1], o[i], o[i+1]); c++; }
+      if (c && v/c > best) best = v/c; }
+    out.push(best/m);
+  }
+  out.sort((p, q) => p - q); const k = out.length; return k ? (k % 2 ? out[k >> 1] : (out[k/2 - 1] + out[k/2])/2) : 0;
+}
+// Key profiles from Albrecht & Shanahan (2013), built from pop and rock music: better than Krumhansl on loops that avoid the home chord.
+const MAJ = [0.238,0.006,0.111,0.006,0.137,0.094,0.016,0.214,0.009,0.080,0.008,0.081], MIN = [0.220,0.006,0.104,0.123,0.019,0.103,0.012,0.214,0.062,0.022,0.061,0.052];
+const NOTES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"], SOLF = ["Do","Do#","Ré","Mi♭","Mi","Fa","Fa#","Sol","La♭","La","Si♭","Si"];
+const CAM_MAJ = [8,3,10,5,12,7,2,9,4,11,6,1], CAM_MIN = [5,12,7,2,9,4,11,6,1,8,3,10];
+async function keyOf(x) {
+  const n = 4096, frames = Math.floor((x.length - n)/n) + 1; if (frames < 3) return null;
+  const spec = new Float64Array(n/2), p = new Float32Array(n/2), step = Math.max(1, Math.floor(frames/400));
+  for (let t = 0; t < frames; t += step) { FFT4096(x, t*n, p); for (let k = 1; k < n/2; k++) spec[k] += Math.sqrt(p[k]); if (t % 80 === 0) await tick(); }
+  const chromaAt = cents => {   // fold the spectrum into 12 notes, with the reference A moved by some cents
+    const ch = new Float64Array(12), ref = 440*Math.pow(2, cents/1200);
+    for (let k = 1; k < n/2; k++) { const f = k*SR/n; if (f >= 80 && f <= 2000) ch[((Math.round(12*Math.log2(f/ref)) + 69) % 12 + 12) % 12] += spec[k]; }
+    return ch; };
+  const corrOf = (ch, prof, r) => { let mx = 0, my = 0; for (let i = 0; i < 12; i++) { mx += ch[i]; my += prof[i]; } mx /= 12; my /= 12;
+    let sxy = 0, sx = 0, sy = 0; for (let i = 0; i < 12; i++) { const a = ch[(i + r) % 12] - mx, b = prof[i] - my; sxy += a*b; sx += a*a; sy += b*b; } return sxy / Math.sqrt(sx*sy || 1); };
+  const topCorr = ch => { let m = -2; for (let r = 0; r < 12; r++) m = Math.max(m, corrOf(ch, MAJ, r), corrOf(ch, MIN, r)); return m; };
+  // Some tracks are not tuned to A = 440 Hz (pitched samples, sped-up edits), so their notes fall between two keys.
+  // Try the tuning in 10-cent steps and keep a shift only when it makes the key clearly easier to read.
+  let chroma = chromaAt(0), shifted = false; const base = topCorr(chroma); let gain = 0.08;
+  // +50 cents is the same as -50 one note higher, so the search stops just below it.
+  for (let c = -50; c < 50; c += 10) { if (!c) continue; const ch = chromaAt(c), top = topCorr(ch), v = top - base; if (v > gain && top >= 0.6) { gain = v; chroma = ch; shifted = true; } }   // the new key must also fit well on its own
+  const corr = (prof, r) => corrOf(chroma, prof, r);
+  const all = [];
+  for (let r = 0; r < 12; r++) { all.push({ tonic: r, minor: false, r: corr(MAJ, r) }, { tonic: r, minor: true, r: corr(MIN, r) }); }
+  all.sort((p, q) => q.r - p.r); let best = all[0]; const rel = k => (k.tonic + (k.minor ? 3 : 9)) % 12;
+  // A key and the key a fifth away share six of seven notes, and a strong dominant often wins the match.
+  // When the two are close, let the one note that tells them apart decide.
+  const sc = k => (k.minor ? MIN_SC : MAJ_SC).map(i => (k.tonic + i) % 12);
+  const near = all.slice(1, 4).find(k => k.minor === best.minor && [5, 7].includes((k.tonic - best.tonic + 12) % 12) && best.r - k.r < 0.1);
+  if (near) { const a = sc(best).find(i => !sc(near).includes(i)), b = sc(near).find(i => !sc(best).includes(i)); if (chroma[b] > chroma[a]) best = near; }
+  // A flat second as loud as the home note cannot sit in a major key: it is the dark Phrygian sound of reggaeton and phonk.
+  const flat2 = k => chroma[(k.tonic + 1) % 12] >= 0.85*chroma[k.tonic];
+  if (!best.minor && flat2(best)) { const m = all.find(k => k.minor && k.tonic === best.tonic); if (m && best.r - m.r < 0.1) best = m; }
+  const rival = all.find(k => k !== best && !(k.minor !== best.minor && k.tonic === rel(best)));   // the relative key shares every note, so it is not a rival
+  return { tonic: best.tonic, minor: best.minor, sure: !shifted && best.r - rival.r >= 0.05,   /* a retuned track is never certain */ phry: best.minor && flat2(best) };
+}
+function activePart(x) {   // skip quiet intros and outros: they carry no beat and blur the tempo and key
+  const w = SR, n = Math.floor(x.length/w); if (n < 12) return x;
+  const e = []; for (let i = 0; i < n; i++) { let s = 0; for (let j = i*w; j < (i+1)*w; j += 4) s += x[j]*x[j]; e.push(s); }
+  const thr = 0.3*[...e].sort((p, q) => p - q)[Math.floor(n*0.9)]; let a = 0, b = n - 1;
+  while (a < b && e[a] < thr) a++; while (b > a && e[b] < thr) b--;
+  return b - a + 1 >= 8 ? x.subarray(a*w, (b + 1)*w) : x;
+}
+async function djAnalyze(x) { const bpm = await tempoOf(activePart(x)); return { bpm, bpmSure: tempoSure, key: await keyOf(x) }; }   // key from the whole track: intros and outros carry harmony too
+const camOf = k => k ? (k.minor ? CAM_MIN : CAM_MAJ)[k.tonic] + (k.minor ? "A" : "B") : "—";
+const keyName = k => k ? NOTES[k.tonic] + (k.minor ? "m" : "") : "—";
+const keyLong = k => k ? NOTES[k.tonic] + (k.minor ? " minor" : " major") : "";
+function fit(a, b) {
+  let key = null, bpm = false;
+  if (a.key && b.key) {
+    const na = parseInt(camOf(a.key)), nb = parseInt(camOf(b.key)), la = a.key.minor, lb = b.key.minor, dn = Math.min((na - nb + 12) % 12, (nb - na + 12) % 12);
+    if (na === nb && la === lb) key = "Same key"; else if (na === nb) key = "Relative key (A↔B)"; else if (la === lb && dn === 1) key = "Next on the wheel (±1)";
+  }
+  if (a.bpm && b.bpm) { const r = b.bpm / a.bpm; bpm = [r, r*2, r/2].some(v => Math.abs(v - 1) <= 0.06); }
+  return { key, bpm };
+}
+
+/* ---------- Library + index ---------- */
+let songs = [];            // {id,title,artist,duration,hashes,times,demo}
+let index = new Map();     // hash -> [songIdx, t, songIdx, t, ...]
+function rebuildIndex() {
+  index = new Map();
+  songs.forEach((s, si) => { for (let i = 0; i < s.hashes.length; i++) { let a = index.get(s.hashes[i]); if (!a) index.set(s.hashes[i], a = []); a.push(si, s.times[i]); } });
+}
+function match(q) {
+  const per = new Map();
+  for (let i = 0; i < q.hashes.length; i++) {
+    const a = index.get(q.hashes[i]); if (!a) continue;
+    for (let j = 0; j < a.length; j += 2) {
+      let m = per.get(a[j]); if (!m) per.set(a[j], m = new Map());
+      const off = a[j+1] - q.times[i]; m.set(off, (m.get(off) || 0) + 1);
+    }
+  }
+  const ranked = [];
+  per.forEach((m, si) => { let bo = 0, bc = 0; m.forEach((c, o) => { if (c > bc) { bc = c; bo = o; } }); ranked.push({ si, count: bc, off: bo }); });
+  ranked.sort((a, b) => b.count - a.count);
+  const best = ranked[0] || null, second = ranked[1] ? ranked[1].count : 0;
+  let hits = [];
+  if (best) { const s = songs[best.si]; const set = new Set(); for (let i = 0; i < s.hashes.length; i++) set.add(s.hashes[i] + ":" + s.times[i]);
+    for (let i = 0; i < q.hashes.length; i++) if (set.has(q.hashes[i] + ":" + (q.times[i] + best.off))) hits.push({ t: q.times[i], f: (q.hashes[i] >>> 15) & 511 }); }
+  const ok = !!best && best.count >= 8 && best.count >= 2*second;
+  return { best, second, ok, hits };
+}
+
+/* ---------- Storage (this browser only) ---------- */
+let idb = null;
+function openDB() { return new Promise(res => { try { const r = indexedDB.open("nagham", 1); r.onupgradeneeded = () => r.result.createObjectStore("songs", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null); } catch (e) { res(null); } }); }
+function idbReq(mode, fn) { return new Promise(res => { try { if (!idb) return res(null); const tx = idb.transaction("songs", mode); const r = fn(tx.objectStore("songs")); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } }); }
+
+/* ---------- Audio ---------- */
+let actx = null;
+function ctx() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; }
+async function decodeFile(file) {
+  const buf = await file.arrayBuffer();
+  const audio = await new Promise((res, rej) => { const p = ctx().decodeAudioData(buf, res, rej); if (p && p.catch) p.catch(rej); });
+  const len = Math.ceil(audio.duration * SR);
+  const off = new OfflineAudioContext(1, len, SR);
+  const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+  const out = await off.startRendering();
+  return out.getChannelData(0);
+}
+function parseName(name) {
+  const base = name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
+  const m = base.split(/\s+-\s+/);
+  return m.length >= 2 ? { artist: m[0], title: m.slice(1).join(" - ") } : { artist: "", title: base };
+}
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2, "0"); };
+
+/* ---------- Demo songs (synthetic examples) ---------- */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function synth(seed, bpm, scale, timbre, dur = 24) {
+  const rnd = mulberry(seed), out = new Float32Array(dur*SR), beat = 60/bpm; let t = 0.2;
+  while (t < dur - 0.6) {
+    const len = beat * [0.5, 1, 1, 2][rnd()*4|0], m = scale[rnd()*scale.length|0], f = 440 * 2 ** ((m-69)/12);
+    const s0 = Math.floor(t*SR), n = Math.floor(len*SR);
+    for (let i = 0; i < n && s0+i < out.length; i++) {
+      const tau = i/SR, env = Math.min(1, tau/0.01) * Math.exp(-2.5*tau/len); let v = 0;
+      for (let h = 0; h < timbre.length; h++) v += timbre[h] * Math.sin(2*Math.PI*f*(h+1)*tau);
+      out[s0+i] += 0.3*env*v;
+    }
+    t += len;
+  }
+  let mx = 0; for (const v of out) mx = Math.max(mx, Math.abs(v)); for (let i = 0; i < out.length; i++) out[i] /= mx || 1;
+  return out;
+}
+const DEMOS = [
+  { title: "Demo 1 · Hijaz scale", seed: 11, bpm: 96,  scale: [62,63,66,67,69,70,72,74], timbre: [1, .5, .3] },
+  { title: "Demo 2 · Major scale", seed: 27, bpm: 120, scale: [60,62,64,65,67,69,71,72], timbre: [1, .2, .4, .1] },
+  { title: "Demo 3 · Pentatonic",    seed: 53, bpm: 84,  scale: [57,60,62,64,67,69,72],    timbre: [1, .6] },
+];
+let demoAudio = [];
+
+/* ---------- Spectrogram drawing ---------- */
+let lastView = null;
+function hexRgb(h) { h = h.trim().replace("#", ""); if (h.length === 3) h = [...h].map(c => c+c).join(""); const n = parseInt(h, 16); return [n>>16 & 255, n>>8 & 255, n & 255]; }
+function draw() {
+  const cv = $("spec"), box = cv.parentElement, dpr = window.devicePixelRatio || 1;
+  const W = Math.max(1, Math.round(box.clientWidth*dpr)), H = Math.max(1, Math.round(box.clientHeight*dpr));
+  cv.width = W; cv.height = H; const g = cv.getContext("2d"); g.clearRect(0, 0, W, H);
+  if (!lastView || !lastView.spec || !lastView.spec.length) return;
+  const css = getComputedStyle(document.documentElement);
+  const acc = hexRgb(css.getPropertyValue("--accent")), peak = css.getPropertyValue("--peak").trim(), accent = css.getPropertyValue("--accent").trim();
+  const sp = lastView.spec, F = sp.length;
+  let mx = -1e9; for (const fr of sp) for (const v of fr) if (v > mx) mx = v;
+  const off = document.createElement("canvas"); off.width = F; off.height = SPECBINS;
+  const og = off.getContext("2d"), img = og.createImageData(F, SPECBINS);
+  for (let t = 0; t < F; t++) for (let k = 0; k < SPECBINS; k++) {
+    const a = Math.max(0, Math.min(1, (sp[t][k] - (mx - 60)) / 60)); const p = ((SPECBINS-1-k)*F + t)*4;
+    img.data[p] = acc[0]; img.data[p+1] = acc[1]; img.data[p+2] = acc[2]; img.data[p+3] = Math.round(a*a*200);
+  }
+  og.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(off, 0, 0, W, H);
+  const X = t => (t + .5)/F*W, Y = f => H - (f + .5)/SPECBINS*H, r = Math.max(2, 2.2*dpr);
+  g.fillStyle = peak; for (const p of lastView.peaks) if (p.f < SPECBINS) { g.beginPath(); g.arc(X(p.t), Y(p.f), r, 0, 7); g.fill(); }
+  g.fillStyle = accent;
+  for (const p of lastView.hits || []) if (p.f < SPECBINS) { g.beginPath(); g.arc(X(p.t), Y(p.f), r*1.4, 0, 7); g.fill(); }
+}
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(draw, 120); });
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw); } catch (e) {}
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+/* ---------- UI ---------- */
+const status = t => $("status").textContent = t;
+function renderLib() {
+  const tb = $("lib"); tb.textContent = ""; renderDjSelect();
+  if (!songs.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 5; td.innerHTML = '<p class="empty">Your library is empty. Add tracks from your device to get their BPM and key.</p>'; return; }
+  songs.forEach((s, i) => {
+    const tr = tb.insertRow(), c1 = tr.insertCell();
+    const t = document.createElement("div"); t.className = "t"; t.textContent = s.title; c1.appendChild(t);
+    const a = document.createElement("div"); a.className = "a"; a.textContent = s.demo ? "Generated demo" : (s.artist || "—"); c1.appendChild(a);
+    const c2 = tr.insertCell(); c2.className = "num"; c2.textContent = fmt(s.duration);
+    const cb = tr.insertCell(); cb.className = "num"; cb.textContent = s.bpm ? Math.round(s.bpm) : "—";
+    const ck = tr.insertCell(); ck.className = "num"; ck.textContent = s.key ? camOf(s.key) + " · " + keyName(s.key) : "—";
+    const c4 = tr.insertCell(), b = document.createElement("button"); b.className = "x"; b.type = "button"; b.textContent = "✕"; b.setAttribute("aria-label", "Remove " + s.title);
+    b.onclick = async () => { songs.splice(i, 1); if (!s.demo) await idbReq("readwrite", st => st.delete(s.id)); rebuildIndex(); renderLib(); };
+    c4.appendChild(b);
+  });
+}
+let djExternal = null;
+let taps = [];
+function bpmFix(box, rec, done) {   // let the user halve, double or tap the tempo; the fix is kept and the result re-drawn
+  box.hidden = !rec || !rec.bpm; box.textContent = ""; if (box.hidden) return;
+  const lab = document.createElement("span"); lab.textContent = "Wrong tempo?"; box.appendChild(lab);
+  const set = v => { rec.bpm = Math.round(Math.max(40, Math.min(250, v))*10)/10; rec.bpmSure = true; done(); };
+  const mk = (t, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t; b.onclick = fn; box.appendChild(b); return b; };
+  mk("÷2", () => set(rec.bpm/2)); mk("×2", () => set(rec.bpm*2));
+  const tap = mk("Tap tempo", () => {
+    const now = performance.now(); if (taps.length && now - taps[taps.length - 1] > 2000) taps = []; taps.push(now); taps = taps.slice(-9);
+    if (taps.length < 5) { tap.textContent = "Keep tapping… " + taps.length; return; }
+    const v = 60000*(taps.length - 1)/(taps[taps.length - 1] - taps[0]); taps = []; set(v); });
+}
+function renderDjSelect() {
+  const sel = $("djsel"), prev = sel.value; sel.textContent = "";
+  if (djExternal) { const o = new Option("File: " + djExternal.title, "ext"); sel.add(o); }
+  songs.forEach(s => sel.add(new Option(s.title + (s.artist ? " · " + s.artist : ""), s.id)));
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  renderDj();
+}
+function renderDj() {
+  const sel = $("djsel"), st = $("djstats"), tb = $("djmix"); st.textContent = ""; tb.textContent = "";
+  const cur = sel.value === "ext" ? djExternal : songs.find(s => s.id === sel.value);
+  if (!cur) { $("djfix").hidden = true; st.innerHTML = '<p class="empty">Add tracks to your library to see their BPM and key.</p>'; return; }
+  const tile = (cls, label, val, sub) => { const d = document.createElement("div"); d.className = "stat " + cls;
+    const a = document.createElement("span"); a.textContent = label; const b = document.createElement("b"); b.textContent = val; const c = document.createElement("small"); c.textContent = sub;
+    d.append(a, b, c); st.appendChild(d); };
+  tile("", "Tempo", cur.bpm ? cur.bpm.toFixed(1) : "—", cur.bpm ? "BPM" + (cur.bpmSure === false ? " · "+"check by ear" : "") : "not detected");
+  tile("", "Key", keyName(cur.key), keyLong(cur.key) + (cur.key && cur.key.sure === false ? " · "+"check by ear" : ""));
+  bpmFix($("djfix"), cur, () => { if (cur.id !== "ext" && !cur.demo) idbReq("readwrite", st => st.put(cur)); renderLib(); renderDj(); });
+  tile("cam", "Camelot", camOf(cur.key), cur.key ? (cur.key.minor ? "minor" : "major") : "");
+  const rows = songs.filter(s => s !== cur).map(s => ({ s, f: fit(cur, s) })).filter(r => r.f.key || r.f.bpm)
+    .sort((a, b) => ((b.f.key ? 2 : 0) + (b.f.bpm ? 1 : 0)) - ((a.f.key ? 2 : 0) + (a.f.bpm ? 1 : 0)) || Math.abs(a.s.bpm - cur.bpm) - Math.abs(b.s.bpm - cur.bpm));
+  if (!rows.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 4; td.innerHTML = '<p class="empty">No track in your library mixes with this one yet. Add more tracks.</p>'; return; }
+  for (const { s, f } of rows) {
+    const tr = tb.insertRow(), c1 = tr.insertCell(), t = document.createElement("div"); t.className = "t"; t.textContent = s.title; c1.appendChild(t);
+    const c2 = tr.insertCell(); c2.className = "num"; c2.textContent = s.bpm ? Math.round(s.bpm) : "—";
+    const c3 = tr.insertCell(); c3.className = "num"; c3.textContent = camOf(s.key) + " · " + keyName(s.key);
+    const c4 = tr.insertCell(), chip = document.createElement("span");
+    chip.className = "fit " + (f.key && f.bpm ? "best" : f.key ? "key" : "bpm");
+    chip.textContent = f.key && f.bpm ? "Perfect: " + f.key + " + close tempo" : f.key ? f.key : "Close tempo, keys clash";
+    c4.appendChild(chip);
+  }
+}
+$("djsel").addEventListener("change", renderDj);
+$("djfile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return; const ds = $("djstatus");
+  try { ds.textContent = "Reading " + f.name + "…"; const x = await decodeFile(f); ds.textContent = "Finding BPM and key…";
+    const d = await djAnalyze(x); djExternal = { id: "ext", title: parseName(f.name).title, bpm: d.bpm, bpmSure: d.bpmSure, key: d.key };
+    renderDjSelect(); $("djsel").value = "ext"; renderDj(); ds.textContent = "Analyzed only. This file was not added to your library."; }
+  catch (err) { ds.textContent = "Could not read this file. Try MP3, WAV or M4A."; }
+});
+/* ---------- Track recipe ---------- */
+const MAJ_SC = [0,2,4,5,7,9,11], MIN_SC = [0,2,3,5,7,8,10], PHR_SC = [0,1,3,5,7,8,10];
+function scaleOf(rec) {
+  const m = $("kbmode") ? $("kbmode").value : "auto", minor = rec.key ? rec.key.minor : true;
+  const id = m !== "auto" ? m : rec.phrygian ? "phrygian" : minor ? "minor" : "major";
+  return { id, iv: id === "phrygian" ? PHR_SC : id === "minor" ? MIN_SC : MAJ_SC, label: id === "phrygian" ? "Phrygian" : id === "minor" ? "minor" : "major" };
+}
+async function bassOf(x) {
+  const n = 4096, frames = Math.floor((x.length - n)/n) + 1; if (frames < 2) return [];
+  const ch = new Float64Array(12), p = new Float32Array(n/2), step = Math.max(1, Math.floor(frames/300));
+  for (let t = 0; t < frames; t += step) { FFT4096(x, t*n, p);
+    for (let k = 1; k < n/2; k++) { const f = k*SR/n; if (f < 40 || f > 260) continue; ch[((Math.round(12*Math.log2(f/440)) + 69) % 12 + 12) % 12] += Math.sqrt(p[k]); }
+    if (t % 80 === 0) await tick(); }
+  const mx = Math.max(...ch) || 1;
+  return [...ch.keys()].sort((a, b) => ch[b] - ch[a]).filter(i => ch[i] > 0.35*mx).slice(0, 3);
+}
+async function recipeOf(x) {
+  const key = await keyOf(x); x = activePart(x); const bpm = await tempoOf(x); if (!bpm) return null; const bpmSure = tempoSure, swing = tempoSwing;
+  const bass = await bassOf(x);
+  const H = 128, n = 512, fps = SR/H, frames = Math.floor((x.length - n)/H) + 1;
+  const P = new Float32Array(n/2), prev = new Float32Array(n/2), oL = new Float32Array(frames), oM = new Float32Array(frames), oH = new Float32Array(frames);
+  let cN = 0, cD = 0;
+  for (let t = 0; t < frames; t++) {
+    FFT512(x, t*H, P); let fL = 0, fM = 0, fH = 0;
+    for (let k = 1; k < n/2; k++) {
+      const v = P[k], l = Math.log(v + 1e-6), d = t ? Math.max(0, l - prev[k]) : 0; prev[k] = l; cN += k*v; cD += v;
+      if (k <= 9) fL += d; else if (k >= 24 && k <= 116) fM += d/10; else if (k >= 186) fH += d/8;   // per-bin flux: new hits, not sustained notes
+    }
+    oL[t] = fL; oM[t] = fM; oH[t] = fH;
+    if (t % 3000 === 2999) await tick();
+  }
+  for (const o of [oL, oM, oH]) { let acc = 0; const raw = Float32Array.from(o);
+    for (let t = 0; t < frames; t++) { acc += raw[t]; if (t >= 16) acc -= raw[t-16]; o[t] = Math.max(0, raw[t] - acc/Math.min(t+1, 16)); } }
+  const step = fps*60/bpm/4, beat = step*4;
+  let phase = 0, bv = -1;
+  for (let p = 0; p < beat; p++) { let s = 0; for (let t = p; t < frames; t += beat) { const i = Math.round(t); s += oL[i] + 0.3*oM[i]; } if (s > bv) { bv = s; phase = p; } }
+  const grid = o => { const acc = new Float64Array(16);
+    for (let b = 0; ; b++) { const t0 = phase + b*16*step; if (t0 + 16*step >= frames) break;
+      for (let s = 0; s < 16; s++) { const c = Math.round(t0 + s*step); acc[s] += Math.max(o[c-1] || 0, o[c] || 0, o[c+1] || 0); } }
+    const mx = Math.max(...acc), mn = Math.min(...acc), span = (mx - mn) || 1; return Array.from(acc, v => (v - mn)/span); };   // contrast: busiest step = 1, quietest = 0
+  const g = { low: grid(oL), mid: grid(oM), high: grid(oH) };
+  let rms = 0; for (let i = 0; i < x.length; i += 4) rms += x[i]*x[i]; rms = 10*Math.log10(rms/(x.length/4) + 1e-12);
+  const density = [...g.low, ...g.mid, ...g.high].filter(v => v > 0.5).length / 48;
+  const energy = Math.max(1, Math.min(10, Math.round(1 + 9*(0.6*density + 0.4*Math.max(0, Math.min(1, (rms + 30)/24))))));
+  const centroid = cD ? cN/cD*SR/n : 0;
+  const phrygian = !!(key && key.minor && (key.phry || bass.includes((key.tonic + 1) % 12)));   // flat 2nd in the bass = dark Phrygian sound (phonk)
+  // Does the kick also land halfway between beats? Then a slow reading is really double speed (hard techno at 150-160).
+  const ac = l => { const l0 = Math.floor(l), f = l - l0, a = j => { let s = 0; for (let t = j; t < frames; t++) s += oL[t]*oL[t-j]; return s/(frames - j); }; return (1 - f)*a(l0) + f*a(l0 + 1); };
+  const halfKick = ac(beat/2)/(ac(beat) || 1);
+  // Loudness contrast: festival EDM swings from quiet breakdowns to huge drops; club grooves stay level.
+  const secs = []; for (let i = 0; i + SR <= x.length; i += SR) { let e = 0; for (let j = i; j < i + SR; j++) e += x[j]*x[j]; const r = Math.sqrt(e/SR); if (r > 1e-3) secs.push(r); }
+  secs.sort((p, q) => p - q); const pc = f => secs[Math.min(secs.length - 1, Math.floor(f*secs.length))] || 0;
+  const dyn = pc(0.25) ? pc(0.9)/pc(0.25) : 1;
+  return { bpm, bpmSure, key, bass, grid: g, energy, centroid, phrygian, halfKick, swing, dyn };
+}
+let recCur = null, loopSeed = 1, loopSrc = null;
+function stopLoop() { if (loopSrc) { try { loopSrc.stop(); } catch (e) {} loopSrc = null; } $("loopplay").textContent = "Play my loop"; }
+function makeLoop(rec, seed) {
+  const R = 44100, st = 60/rec.bpm/4, len = Math.round(32*st*R), out = new Float32Array(len), rnd = mulberry(seed);
+  const add = (t0, dur, fn) => { const s0 = Math.round(t0*R), n = Math.min(Math.round(dur*R), len - s0); for (let i = 0; i < n; i++) out[s0+i] += fn(i/R); };
+  const vary = arr => arr.map(v => { let on = v > 0.5; if (rnd() < 0.08) on = !on; return on; });
+  const kick = vary(rec.grid.low), clap = vary(rec.grid.mid), hat = vary(rec.grid.high);
+  const tonic = rec.key ? rec.key.tonic : 9, scl = scaleOf(rec), minor = scl.id !== "major", sc = scl.iv;
+  const bassPcs = rec.bass.length ? rec.bass : [tonic];
+  for (let bar = 0; bar < 2; bar++) {
+    for (let s = 0; s < 16; s++) {
+      const t = (bar*16 + s)*st;
+      if (kick[s]) add(t, 0.35, u => 0.8*Math.sin(2*Math.PI*(45*u + 3*(1 - Math.exp(-25*u))))*Math.exp(-9*u));
+      if (clap[s]) { let pr = 0; add(t, 0.18, u => { const w = Math.random()*2 - 1, v = w - pr; pr = w; return 0.22*v*Math.exp(-28*u); }); }
+      if (hat[s]) { let a = 0, b = 0; add(t, 0.06, u => { const w = Math.random()*2 - 1, v = w - 2*a + b; b = a; a = w; return 0.07*v*Math.exp(-70*u); }); }
+    }
+    // log-drum bass line: new rhythm, notes from the track's bass notes and scale
+    const slots = [0,3,6,8,10,11,13,14].filter(() => rnd() < 0.6);
+    for (const s of slots) {
+      const pc = rnd() < 0.7 ? bassPcs[Math.floor(rnd()*bassPcs.length)] : (tonic + sc[Math.floor(rnd()*sc.length)]) % 12;
+      const f = 440*2**((36 + pc - 69)/12);
+      add((bar*16 + s)*st, st*3, u => 0.5*Math.tanh(2.5*Math.sin(2*Math.PI*(f*u + 0.5*f/40*(1 - Math.exp(-40*u)))))*Math.exp(-5*u));
+    }
+    // pad chords: i–VI (minor) or I–V (major)
+    const root = bar === 0 ? 0 : (minor ? 8 : 7), tri = minor ? (bar === 0 ? [0,3,7] : [0,4,7]) : [0,4,7], dur = 16*st;
+    for (const iv of tri) { const f = 440*2**((48 + tonic + root + iv - 69)/12);
+      add(bar*16*st, dur, u => 0.045*Math.min(1, u/0.15)*Math.min(1, (dur - u)/0.1)*(Math.sin(2*Math.PI*f*u) + Math.sin(2*Math.PI*f*1.004*u) + 0.5*Math.sin(2*Math.PI*f*2*u))); }
+  }
+  let mx = 0; for (const v of out) mx = Math.max(mx, Math.abs(v)); const g = 0.9/(mx || 1); for (let i = 0; i < len; i++) out[i] *= g;
+  const buf = ctx().createBuffer(1, len, R); buf.copyToChannel(out, 0); return buf;
+}
+let kbNotes = [];
+function playNote(m) {
+  try { const c = ctx(); c.resume && c.resume();
+    const f = 440*2**((m - 69)/12), t = c.currentTime, g = c.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + 1.4); g.connect(c.destination);
+    for (const [mul, type, amp] of [[1, "triangle", 1], [2, "sine", 0.3], [3, "sine", 0.12]]) {
+      const o = c.createOscillator(), og = c.createGain(); o.type = type; o.frequency.value = f*mul; og.gain.value = amp; o.connect(og); og.connect(g); o.start(t); o.stop(t + 1.5); }
+  } catch (e) {}
+}
+function renderKeyboard(rec) {
+  const kb = $("kb"); kb.textContent = ""; kbNotes = [];
+  const tonic = rec.key ? rec.key.tonic : 9, minor = rec.key ? rec.key.minor : true;
+  const scl = scaleOf(rec), sc = scl.iv.map(i => (tonic + i) % 12), whites = [0,2,4,5,7,9,11], W = 100/14;
+  let wi = 0;
+  for (let m = 48; m < 72; m++) {
+    const pc = m % 12, black = !whites.includes(pc), inS = sc.includes(pc), b = document.createElement("button");
+    b.type = "button"; b.dataset.m = m; b.className = "k " + (black ? "bk" : "wk") + (inS ? " in" : " out") + (pc === tonic ? " root" : "");
+    b.setAttribute("aria-label", NOTES[pc] + (Math.floor(m/12) - 1));
+    if (black) b.style.left = (wi*W - W*0.31) + "%"; else { b.style.left = (wi*W) + "%"; if (pc === tonic || pc === 0) b.textContent = NOTES[pc] + (Math.floor(m/12) - 1); wi++; }
+    if (inS) kbNotes.push(m); else { b.disabled = true; b.tabIndex = -1; }
+    kb.appendChild(b);
+  }
+  const r = kbNotes.findIndex(m => m % 12 === tonic); if (r > 0) kbNotes = kbNotes.slice(r).concat(kbNotes.slice(0, r));
+  $("kbinfo").textContent = NOTES[tonic] + " " + scl.label + " · " + sc.map(i => NOTES[i]).join(" ");
+}
+function flash(m) { const b = $("kb").querySelector('[data-m="' + m + '"]'); if (b) { b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 160); } }
+$("kb").addEventListener("pointerdown", e => { const b = e.target.closest(".k"); if (!b || b.disabled) return; e.preventDefault(); playNote(+b.dataset.m); flash(+b.dataset.m); });
+$("kb").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("k")) { e.preventDefault(); playNote(+e.target.dataset.m); flash(+e.target.dataset.m); } });
+addEventListener("keydown", e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
+  const i = "asdfghjkl".indexOf(e.key.toLowerCase()); if (i < 0 || !kbNotes[i]) return;
+  playNote(kbNotes[i]); flash(kbNotes[i]);
+});
+function promptOf(rec) {
+  const g = rec.fusion || $("aigenre").value, inst = $("aiinst").checked, on = a => a.map(v => v > 0.5);
+  const k = on(rec.grid.low), c = on(rec.grid.mid), h = on(rec.grid.high), parts = [g, Math.round(/Hard Techno|Drum & Bass|Trap/.test(g) && rec.bpm < 100 ? rec.bpm*2 : rec.bpm) + " BPM"];   // hard techno, drum & bass and trap are often read at half speed
+  if (rec.key) parts.push(NOTES[rec.key.tonic] + (scaleOf(rec).id === "phrygian" ? " Phrygian, dark flat-second melody" : rec.key.minor ? " minor" : " major"));
+  parts.push([0,4,8,12].every(i => k[i]) ? "four-on-the-floor kick" : "syncopated kick pattern");
+  if (c[4] && c[12]) parts.push("claps on 2 and 4"); else if (c.filter(Boolean).length >= 3) parts.push("busy percussion");
+  const hc = h.filter(Boolean).length; if (hc >= 6) parts.push("rolling shakers"); else if (hc >= 3) parts.push("offbeat shakers");
+  const ph = g.includes("Phonk");
+  const rg = g.includes("Reggaeton");
+  if (rg) parts.push("dembow riddim (boom-ch-boom-chick), perreo groove, snappy snare and rimshots");
+  if (g.includes("Drift Phonk")) parts.push("fast aggressive drift phonk, rapid cowbell riff, overdriven 808 slides");
+  if (g.includes("UK Garage")) parts.push("2-step garage swing, shuffled hi-hats, chopped pitched diva vocals, wobbling organ bassline");
+  if (g.includes("Melodic Techno")) parts.push("hypnotic arpeggiated synth lead, emotional evolving pads, long cinematic build-ups");
+  if (g.includes("Hard Techno")) parts.push("pounding distorted kick, rumbling industrial bass, raw rave stabs, relentless energy");
+  if (g.includes("Afrobeats")) parts.push("Nigerian afrobeats groove, syncopated afro percussion and shakers, highlife guitar licks, smooth sung hooks");
+  if (g.includes("Organic House")) parts.push("organic house, hand drums and bongos, ethnic flute and plucked strings, warm rolling bassline, sunset rooftop mood");
+  if (g.includes("Drum & Bass")) parts.push("drum and bass, fast chopped breakbeat drums, rolling reese bass, big drop");
+  if (g.includes("Hip-Hop")) parts.push("hip-hop beat, punchy kick and hard snare on 2 and 4, sampled chops, head-nodding bounce");
+  if (g.includes("Trap")) parts.push("trap beat, rapid hi-hat rolls, booming 808 glides, snare on beat 3, dark synths");
+  if (g.includes("Deep House")) parts.push("deep house, warm chords and Rhodes, soulful vocal chops, round sub bass, smooth late-night groove");
+  if (g.includes("Nu-Disco")) parts.push("nu-disco, funky slap bassline, disco strings, filtered guitar licks, groovy four-on-the-floor");
+  if (g.includes("Big Room")) parts.push("big room festival EDM, huge build-up and snare roll, massive drop, punchy distorted kick, bright lead");
+  if (g.includes("Trance")) parts.push("uplifting trance, soaring supersaw lead, rolling offbeat bassline, long euphoric breakdown");
+  if (g.includes("Dancehall")) parts.push("Jamaican dancehall riddim, bouncy syncopated drums, deep sub bass, toasting vocal style");
+  if (g.includes("Guaracha")) parts.push("Colombian guaracha (aleteo) rhythm, tribal Latin percussion, energetic horn stabs");
+  if (rec.bass.length) parts.push((g.includes("Amapiano") ? "log drum bassline on " : ph || g.includes("Trap") ? "heavy distorted 808 bass on " : rg || g.includes("Hip-Hop") ? "deep 808 sub bass on " : "bassline on ") + rec.bass.map(i => NOTES[i]).join(", "));
+  if (ph) parts.push(g.includes("Brazilian") ? "cowbell melody, chopped funk vocal samples" : "cowbell melody, dark Memphis-style atmosphere");
+  parts.push(rec.centroid < 900 ? "dark, deep, bass-heavy mix" : rec.centroid < 1500 ? "warm, balanced mix" : "bright, crisp mix");
+  parts.push(rec.energy <= 3 ? "laid-back mood" : rec.energy <= 6 ? "groovy mid-energy" : "high-energy peak-time");
+  if ($("aislow").checked) parts.push("slowed + reverb, pitched down, heavy reverb tail, dreamy and hazy");
+  parts.push(inst ? "instrumental" : "with vocals");
+  return parts.join(", ");
+}
+function renderPrompt() { if (recCur) $("aiprompt").value = promptOf(recCur); }
+$("aigenre").addEventListener("change", renderPrompt);
+$("kbmode").addEventListener("change", () => { if (!recCur) return; const was = !!loopSrc; renderKeyboard(recCur); renderPrompt();
+  const scl = scaleOf(recCur), f = $("recfacts").querySelector("span"); if (f && recCur.key) f.lastChild.textContent = scl.iv.map(i => NOTES[(recCur.key.tonic + i) % 12]).join(" ") + (scl.id === "phrygian" ? " (Phrygian)" : "");
+  if (was) { stopLoop(); $("loopplay").click(); } });
+$("aiinst").addEventListener("change", renderPrompt);
+$("aislow").addEventListener("change", renderPrompt);
+$("aicopy").addEventListener("click", () => {
+  const t = $("aiprompt"), b = $("aicopy"), label = b.textContent, done = msg => { b.textContent = msg; setTimeout(() => b.textContent = label, 1600); };
+  const fallback = () => { t.focus(); t.select(); done("Selected. Copy it manually."); };
+  try { navigator.clipboard.writeText(t.value).then(() => done("Copied ✓"), fallback); } catch (e) { fallback(); }
+});
+const blendSrc = { a: null, b: null };
+async function loadBlend(which, file) {
+  const st = $("blstatus");
+  try { st.textContent = "Reading " + file.name + "…"; const x = await decodeFile(file);
+    if (x.length < SR*6) { st.textContent = "Too short. Use at least 6 seconds, ideally 15 or more."; return; }
+    st.textContent = "Extracting the recipe…"; const r = await recipeOf(x);
+    if (!r) { st.textContent = "Could not find the rhythm of this track."; return; }
+    blendSrc[which] = { name: parseName(file.name).title, rec: r };
+    $("bl" + which + "name").textContent = blendSrc[which].name + " · " + Math.round(r.bpm) + " BPM · " + keyName(r.key) + " (" + camOf(r.key) + ")";
+    st.textContent = blendSrc.a && blendSrc.b ? "Both ready. Tap \"Blend\"." : "Good. Now choose the other track.";
+  } catch (e) { st.textContent = "Could not read this file. Try MP3, M4A or MP4."; }
+}
+function blendOf(A, B, w, ga, gb) {
+  let bA = A.bpm, bB = B.bpm; if (bB/bA > 1.4) bB /= 2; else if (bA/bB > 1.4) bB *= 2;   // same tempo "octave"
+  const key = w <= 0.5 ? A.key : B.key, mix = (x, y) => x.map((v, i) => (1 - w)*v + w*y[i]);
+  const tonic = key ? key.tonic : 9, sc = (key && !key.minor ? MAJ_SC : MIN_SC).map(i => (tonic + i) % 12);
+  const lead = w <= 0.5 ? [A, B] : [B, A], bass = [...new Set([...lead[0].bass, ...lead[1].bass])].filter(pc => sc.includes(pc)).slice(0, 3);
+  return { bpm: Math.round(((1 - w)*bA + w*bB)*10)/10, key, bass: bass.length ? bass : [tonic],
+    grid: { low: mix(A.grid.low, B.grid.low), mid: mix(A.grid.mid, B.grid.mid), high: mix(A.grid.high, B.grid.high) },
+    energy: Math.round((1 - w)*A.energy + w*B.energy), centroid: (1 - w)*A.centroid + w*B.centroid,
+    fusion: ga === gb ? ga : ga + " x " + gb + " fusion", phrygian: !!(w <= 0.5 ? A : B).phrygian };
+}
+function doBlend(scroll) {
+  if (!(blendSrc.a && blendSrc.b)) { $("blstatus").textContent = "Choose two tracks first."; return; }
+  const A = blendSrc.a.rec, B = blendSrc.b.rec, w = +$("blw").value/100;
+  renderRecipe(blendOf(A, B, w, $("blga").value, $("blgb").value), blendSrc.a.name + " × " + blendSrc.b.name);
+  const f = fit(A, B);
+  $("blstatus").textContent = "Your blend is ready in Track recipe. " + (f.key ? "Their keys work together (" + f.key + ")." : "Their keys are far apart, so the blend uses the key of the track with more weight.");
+  $("recstatus").textContent = "This is a blend. Play the loop, jam on the keyboard, or copy the prompt.";
+  if (scroll) document.querySelector('section[aria-labelledby=h-rec]').scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("bla").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadBlend("a", f); });
+$("blb").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadBlend("b", f); });
+$("blgo").addEventListener("click", () => doBlend(true));
+$("blw").addEventListener("input", () => { const v = +$("blw").value; $("blwv").textContent = (100 - v) + " / " + v; if (blendSrc.a && blendSrc.b) doBlend(false); });
+$("blga").addEventListener("change", () => { if (recCur && recCur.fusion) doBlend(false); });
+$("blgb").addEventListener("change", () => { if (recCur && recCur.fusion) doBlend(false); });
+// Learning from the DJ: every style they correct is kept with the track's sound, and a new track that sounds
+// close to a corrected one takes the corrected style. Kept on this device only.
+const LEARN = "tg-learn", KEYFIX = "tg-keyfix";
+const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+function soundOf(rec) {   // a few numbers that describe how a track sounds, on similar scales
+  const k = rec.grid.low.map(v => v > 0.5);
+  return [rec.bpm/8, Math.min(rec.centroid, 3000)/400, (rec.halfKick || 0)*3, Math.min(rec.dyn || 1, 4), [0,4,8,12].every(i => k[i]) ? 2 : 0,
+    rec.key && rec.key.minor ? 1.5 : 0, rec.swing ? 2 : 0, rec.energy/2];
+}
+function learnedStyle(rec, name) {
+  const L = store(LEARN, []), same = L.find(ex => ex.name === name); if (same) return same.style;
+  const me = soundOf(rec); let best = null, bd = 1e9;
+  for (const ex of L) { const d = Math.hypot(...me.map((v, i) => v - ex.v[i])); if (d < bd) { bd = d; best = ex; } }
+  return best && bd < 0.4 ? best.style : null;   // only near-twins: different styles can sit about 0.7 apart
+}
+function styleOf(rec) {
+  if (rec.styleFix) return [rec.styleFix, styleRules(rec).find(x => x !== rec.styleFix)];
+  const rules = styleRules(rec), learned = learnedStyle(rec, rec.name);
+  return learned ? [learned, rules.find(x => x !== learned)] : rules;
+}
+function fixRow(box, rec, name, done) {   // "wrong style? wrong key?" pickers; each fix is remembered
+  box.textContent = ""; const mk = (lab, opts, val, on) => { const w = document.createElement("label"); w.textContent = lab + " ";
+    const sel = document.createElement("select"); opts.forEach(([v, t]) => sel.add(new Option(t, v))); sel.value = val; sel.onchange = () => on(sel.value); w.appendChild(sel); box.appendChild(w); };
+  const styles = [...$("aigenre").options].map(o => [o.value, o.value]);
+  mk("Wrong style?", styles, styleOf(rec)[0], v => {
+    rec.styleFix = v; const L = store(LEARN, []).filter(ex => ex.name !== name); L.push({ name, style: v, v: soundOf(rec) }); keep(LEARN, L.slice(-200));
+    $("recstatus").textContent = "Saved. TrackGene will remember this fix and use it for tracks that sound very much alike."; done(); });
+  const keys = []; for (let m = 0; m < 2; m++) for (let t = 0; t < 12; t++) { const kk = { tonic: t, minor: !!m }; keys.push([t + (m ? "m" : ""), keyName(kk) + " · " + camOf(kk)]); }
+  mk("Wrong key?", keys, rec.key ? rec.key.tonic + (rec.key.minor ? "m" : "") : "0", v => {
+    const kk = { tonic: parseInt(v), minor: v.endsWith("m"), sure: true }; rec.key = kk; rec.phrygian = false;
+    const F = store(KEYFIX, {}); F[name] = kk; keep(KEYFIX, F); $("recstatus").textContent = "Key saved for this track."; done(); });
+}
+function styleRules(rec) {   // rough guess from tempo, rhythm and tone: [best, runner-up]
+  const b = rec.bpm, on = a => a.map(v => v > 0.5), k = on(rec.grid.low), m = on(rec.grid.mid);
+  const four = [0,4,8,12].every(i => k[i]), dark = rec.centroid < 900, minor = !!(rec.key && rec.key.minor), e = rec.energy;
+  const phonk = rec.phrygian ? "Brazilian Phonk" : "Phonk";
+  // Trance sits at 136-142; hard techno runs faster, 145 and up.
+  if (b >= 140 && b < 144 && four) return ["Trance", "Hard Techno"];
+  if (b >= 140) return four ? ["Hard Techno", "Techno"] : ["Trap", "Hard Techno"];   // trap at 140-160 has no steady kick
+  if (b < 90 && e >= 8 && four) return ["Hard Techno", phonk];
+  // Hard techno at 150-160 reads at half speed with a kick on every eighth note of the slow grid.
+  if (b < 100 && [0,2,4,6,8,10,12,14].filter(i => k[i]).length >= 7) return ["Hard Techno", "Techno"];
+  // Busy bass between the beats at half speed: drum & bass sits at 170-180 (reads 84-90), hard techno at 150-165 (reads 75-83).
+  if (b < 100 && rec.halfKick >= 0.82) return b >= 84 ? ["Drum & Bass", "Hard Techno"] : ["Hard Techno", "Drum & Bass"];
+  // Drift phonk runs at 160-180, so it reads at half speed (80-92). Its kick can land on every beat, but it has no dembow off-beats.
+  if (b < 92 && [3,6,7,11,14,15].filter(i => m[i]).length < 2) return ["Drift Phonk", phonk];
+  // Phonk and reggaeton are dark and bass-heavy; a brighter slow beat with no steady kick is hip-hop or trap.
+  if (b < 100 && !four && !dark) return ["Hip-Hop", "Trap"];
+  if (b < 100) return four || [3,6,11,14].filter(i => m[i]).length >= 3 ? ["Reggaeton", "Dancehall"] : [phonk, "Reggaeton"];   // dembow keeps a kick on every beat; slow phonk does not
+  // At 100-108 a dark minor beat with no steady kick is usually hip-hop; phonk mostly runs faster or at half speed.
+  if (b < 108) return dark && minor ? (four ? [phonk, "Reggaeton"] : ["Hip-Hop", phonk]) : ["Afrobeats", "Reggaeton"];   // phonk is dark and minor; afrobeats is often in a major key even when bass-heavy
+  // Amapiano fills the gaps between beats with log drums; disco and deep house keep the bass on the beat.
+  if (b < 119 && four && rec.halfKick < 0.5) return ["Nu-Disco", "Deep House"];
+  if (b < 119) return dark && e >= 7 ? ["Brazilian Phonk", "Amapiano"] : ["Amapiano", "Brazilian Phonk"];
+  // A shuffled groove at house tempo is deep house or garage.
+  if (b >= 118 && b < 125 && rec.swing) return ["Deep House", "UK Garage"];
+  if (b < 125) return !four && dark ? ["Phonk", "Drift Phonk"] : minor && e <= 6 ? ["Melodic Techno", "Afro House"] : minor ? ["Afro House", "Melodic Techno"] : dark ? ["Afro House", "Organic House"] : ["Deep House", "Nu-Disco"];   // house and techno keep a kick on every beat; phonk does not
+  // Festival big room swings from quiet breakdowns to huge drops.
+  if (b < 131 && four && rec.dyn >= 2.2) return ["Big Room", "Tech House"];
+  // Guaracha adds extra kicks between the beats; melodic techno keeps a clean, heavy kick on every beat in a minor key.
+  if (b < 131 && four && [2,3,6,7,10,11,14,15].some(i => k[i])) return ["Guaracha", "Tech House"];
+  if (b < 131 && four && minor && Math.min(...[0,4,8,12].map(i => rec.grid.low[i])) >= 0.8) return ["Melodic Techno", "Tech House"];
+  // Dancehall counted at 120-130: a laid-back half-time beat, just two kicks a bar half a bar apart, and low energy.
+  const kicks = k.map((v, i) => v ? i : -1).filter(i => i >= 0);
+  if (b >= 119 && b < 131 && !four && e <= 5 && kicks.length === 2 && kicks[1] - kicks[0] === 8) return ["Dancehall", "Reggaeton"];
+  if (b < 131) return four ? (dark && minor ? ["Brazilian Phonk", "Tech House"] : ["Tech House", "Guaracha"]) : dark && minor ? ["Drift Phonk", "Brazilian Phonk"] : minor ? ["Brazilian Funk", "Drift Phonk"] : ["Tech House", "Brazilian Funk"];   // phonk is almost always minor
+  // Techno sits in minor keys; garage often does not. A very deep, dark sound is techno even when the key reads major
+  // or the kick drops out in long breakdowns; garage is brighter.
+  if (rec.centroid < 400) return ["Techno", "Hard Techno"];
+  // Trance is bright and minor with a steady kick; big room is bright, loud and festival-sized.
+  if (four && minor && rec.centroid >= 900) return ["Trance", "Techno"];
+  return four ? (minor ? ["Techno", "UK Garage"] : ["UK Garage", "Techno"]) : b < 136 ? ["Brazilian Funk", "UK Garage"] : ["UK Garage", "Brazilian Funk"];
+}
+function renderRecipe(rec, name) {
+  if ($("kbmode")) $("kbmode").value = "auto";
+  stopLoop(); recCur = rec; loopSeed = 1;
+  $("recname").textContent = name; const st = $("recstats"); st.textContent = "";
+  const tile = (cls, label, val, sub) => { const d = document.createElement("div"); d.className = "stat " + cls;
+    const a = document.createElement("span"); a.textContent = label; const b = document.createElement("b"); b.textContent = val; const c = document.createElement("small"); c.textContent = sub; d.append(a, b, c); st.appendChild(d); };
+  tile("", "Tempo", rec.bpm.toFixed(1), "BPM" + (rec.bpmSure === false ? " · "+"check by ear" : ""));
+  // Drift phonk's cowbell rings out of tune with the scale, so its key is never certain.
+  const keyDoubt = rec.key && (rec.key.sure === false || styleOf(rec)[0] === "Drift Phonk");
+  tile("cam", "Key", keyName(rec.key), camOf(rec.key) + " · " + keyLong(rec.key) + (keyDoubt ? " · "+"check by ear" : ""));
+  bpmFix($("recfix"), rec, () => renderRecipe(rec, name)); fixRow($("recfix2"), rec, name, () => renderRecipe(rec, name));
+  tile("", "Energy", rec.energy + "/10", "approx.");
+  const scl = scaleOf(rec), sc = rec.key ? scl.iv.map(i => NOTES[(rec.key.tonic + i) % 12]).join(" ") + (scl.id === "phrygian" ? " (Phrygian)" : "") : "—";
+  const bright = rec.centroid < 900 ? "Dark, bass-heavy" : rec.centroid < 1500 ? "Balanced" : "Bright, lots of highs";
+  const f = $("recfacts"); f.textContent = "";
+  const sty = styleOf(rec); if (!rec.fusion && [...$("aigenre").options].some(x => x.value === sty[0])) $("aigenre").value = sty[0];
+  for (const [k, v] of [["Likely style", sty[0] + "  (or " + sty[1] + ")"], ["Notes you can use", sc], ["Bass notes", rec.bass.map(i => NOTES[i]).join(" · ") || "—"], ["Sound", bright]]) {
+    const row = document.createElement("span"); const b = document.createElement("b"); b.textContent = k + ": "; row.append(b, document.createTextNode(v)); f.appendChild(row); }
+  renderKeyboard(rec);
+  $("aiprompt").value = promptOf(rec);
+  const gr = $("recgrid"); gr.textContent = "";
+  for (const [lbl, arr] of [["Shaker", rec.grid.high], ["Clap", rec.grid.mid], ["Kick/Log", rec.grid.low]]) {
+    const l = document.createElement("span"); l.className = "lbl"; l.textContent = lbl; gr.appendChild(l);
+    arr.forEach((v, i) => { const c = document.createElement("span"); c.className = "c" + (i % 4 === 0 ? " q" : "") + (v > 0.5 ? " on" : v > 0.3 ? " soft" : ""); gr.appendChild(c); });
+  }
+}
+$("recfile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return; const rs = $("recstatus");
+  try { rs.textContent = "Reading " + f.name + "…"; const x = await decodeFile(f);
+    if (x.length < SR*6) { rs.textContent = "Too short. Use at least 6 seconds, ideally 15 or more."; return; }
+    rs.textContent = "Extracting the recipe…"; const r = await recipeOf(x);
+    if (!r) { rs.textContent = "Could not find the rhythm of this track."; return; }
+    const nm = parseName(f.name).title; r.name = nm; const kf = store(KEYFIX, {})[nm]; if (kf) { r.key = kf; r.phrygian = false; }
+    renderRecipe(r, nm); rs.textContent = "Recipe ready. Tap \"Play my loop\" to hear a new loop in the same style."; }
+  catch (err) { rs.textContent = "Could not read this file. Try MP3, M4A or MP4."; }
+});
+$("loopplay").addEventListener("click", () => {
+  if (loopSrc) { stopLoop(); return; } if (!recCur) return;
+  try { const c = ctx(); c.resume && c.resume(); const s = c.createBufferSource(); s.buffer = makeLoop(recCur, loopSeed); s.loop = true; s.connect(c.destination); s.start(); loopSrc = s; $("loopplay").textContent = "Stop"; }
+  catch (err) { $("recstatus").textContent = "Could not play audio in this browser."; }
+});
+$("loopnew").addEventListener("click", () => { if (!recCur) return; loopSeed++; const was = !!loopSrc; stopLoop(); if (was || true) $("loopplay").click(); $("recstatus").textContent = "Variation " + loopSeed + ": new bassline and small drum changes."; });
+function demoAmapiano() {
+  const d = 20, x = new Float32Array(SR*d), bpm = 112, beat = 60/bpm, st = beat/4, rnd = mulberry(7);
+  for (let s = 0; s*st < d; s++) { const t0 = Math.floor(s*st*SR), p = s % 16;
+    const put = (dur, fn) => { for (let i = 0; i < dur*SR && t0 + i < x.length; i++) x[t0+i] += fn(i/SR); };
+    if (p % 4 === 0) put(0.3, u => 0.7*Math.sin(2*Math.PI*(45*u + 3*(1 - Math.exp(-25*u))))*Math.exp(-9*u));
+    if (p === 4 || p === 12) put(0.15, u => 0.3*(rnd()*2 - 1)*Math.exp(-25*u));
+    if (p % 2 === 1) { let q1 = 0, q2 = 0; put(0.05, u => { const w = rnd()*2 - 1, v = w - 2*q1 + q2; q2 = q1; q1 = w; return 0.06*v*Math.exp(-60*u); }); }
+    if ([3, 7, 10, 14].includes(p)) { const f = [110, 87.3, 98, 110][[3,7,10,14].indexOf(p)];
+      put(st*2.5, u => 0.45*Math.tanh(2.5*Math.sin(2*Math.PI*(f*u + 0.5*f/40*(1 - Math.exp(-40*u)))))*Math.exp(-5*u)); }
+    if (p % 2 === 0) { const f = 440*2**(([57,60,64,67,64,60,62,64][(s/2|0) % 8] - 69)/12); put(st*2, u => 0.12*Math.exp(-4*u)*Math.sin(2*Math.PI*f*u)); }
+  }
+  let mx = 0; for (const v of x) mx = Math.max(mx, Math.abs(v)); for (let i = 0; i < x.length; i++) x[i] /= mx || 1;
+  return x;
+}
+function showResult(q, m, durQ, example) {
+  const el = $("result"); el.hidden = false; el.textContent = "";
+  const chip = document.createElement("span");
+  if (m.ok) {
+    const s = songs[m.best.si];
+    chip.className = "chip " + (example ? "ex" : "ok"); chip.textContent = example ? "مثال: لقيتها" : "لقيتها";
+    const h = document.createElement("p"); h.className = "song"; h.textContent = s.title;
+    const a = document.createElement("p"); a.className = "artist"; a.textContent = s.demo ? "عينة تجريبية" : (s.artist || "فنان غير معروف");
+    const f = document.createElement("div"); f.className = "facts";
+    const at = m.best.off * HOP / SR;
+    f.innerHTML = `<span>المقطع كيبدا فـ <b>${fmt(at)}</b> من الأغنية</span><span><b>${m.best.count}</b> بصمة متطابقة من <b>${q.hashes.length}</b></span><span>المرشح التاني: <b>${m.second}</b></span>`;
+    const meter = document.createElement("div"); meter.className = "meter"; const bar = document.createElement("i"); meter.appendChild(bar);
+    el.append(chip, h, a, f, meter);
+    requestAnimationFrame(() => bar.style.width = Math.min(100, Math.round(100 * (1 - (m.second + 1) / (m.best.count + 1)))) + "%");
+  } else {
+    chip.className = "chip no"; chip.textContent = "ما لقيتهاش";
+    const h = document.createElement("p"); h.className = "song"; h.textContent = "هاد المقطع ما كاينش فالمكتبة";
+    const a = document.createElement("p"); a.className = "artist";
+    a.textContent = m.best ? `أحسن مرشح عندو غير ${m.best.count} بصمة متطابقة. زيد الأغنية للمكتبة، ولا سجل مقطع أطول وأوضح.` : "حتى بصمة ما تطابقات. زيد الأغنية للمكتبة أولا.";
+    el.append(chip, h, a);
+  }
+}
+let lastClip = null;
+async function identify(samples, example) {
+  if (!songs.length) { status("المكتبة خاوية: زيد شي أغاني أولا."); return; }
+  if (samples.length < SR*2) { status("المقطع قصير بزاف. خاصو 2 ثواني على الأقل."); return; }
+  status("كنحسب البصمة…");
+  const q = await analyze(samples, true);
+  const m = match(q);
+  lastView = { spec: q.spec, peaks: q.peaks, hits: m.ok ? m.hits : [] }; draw();
+  showResult(q, m, samples.length/SR, example);
+  status(`${(samples.length/SR).toFixed(1)} ثانية · ${q.peaks.length} قمة · ${q.hashes.length} بصمة`);
+  lastClip = samples; $("play").hidden = false;
+}
+async function handleQueryFile(file) {
+  if (!file) return; $("orb").classList.add("busy"); status("كنقرا الملف…");
+  try { const x = await decodeFile(file); await identify(x, false); }
+  catch (e) { status("Could not read this file. Try MP3, WAV or M4A."); }
+  finally { $("orb").classList.remove("busy"); }
+}
+$("rec").addEventListener("change", e => { handleQueryFile(e.target.files[0]); e.target.value = ""; });
+$("pick").addEventListener("change", e => { handleQueryFile(e.target.files[0]); e.target.value = ""; });
+$("add").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = ""; const ls = $("libstatus");
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i], tag = `(${i+1}/${files.length}) ${f.name}`;
+    try {
+      ls.textContent = `Reading ${tag}…`;
+      const x = await decodeFile(f);
+      const r = { hashes: new Uint32Array(0), times: new Uint32Array(0) };
+      const { title, artist } = parseName(f.name);
+      ls.textContent = `Finding BPM and key ${tag}…`;
+      const dj = await djAnalyze(x);
+      const rec = { id: Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 7), title, artist, duration: x.length/SR, hashes: r.hashes, times: r.times, bpm: dj.bpm, bpmSure: dj.bpmSure, key: dj.key };
+      songs.push(rec); await idbReq("readwrite", st => st.put(rec));
+    } catch (err) { ls.textContent = `Could not read ${f.name}.`; await new Promise(r => setTimeout(r, 1200)); }
+  }
+  rebuildIndex(); renderLib();
+  ls.textContent = files.length ? `Added ${files.length} file(s). See BPM and key in Mix finder.` + (idb ? "" : " (Storage is blocked in this browser, so tracks are lost when you close the app.)") : "";
+});
+function demoClip() {
+  const src = demoAudio[0], start = Math.floor(9.2*SR), len = 6*SR, rnd = mulberry(99), out = new Float32Array(len);
+  for (let i = 0; i < len; i++) out[i] = 0.7*src[start+i] + 0.35*(rnd()+rnd()+rnd()-1.5);
+  return out;
+}
+$("demo").addEventListener("click", async () => {
+  if (!songs.some(s => s.demo)) await loadDemos();
+  status("مقطع ديال 6 ثواني من عينة ١، مع صداع قوي…"); await tick(); await identify(demoClip(), true);
+});
+$("play").addEventListener("click", () => {
+  if (!lastClip) return; try { const c = ctx(); c.resume && c.resume(); const b = c.createBuffer(1, lastClip.length, SR); b.copyToChannel(lastClip, 0);
+    const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(); } catch (e) { status("Could not play audio in this browser."); }
+});
+async function loadDemos() {
+  demoAudio = DEMOS.map(d => synth(d.seed, d.bpm, d.scale, d.timbre));
+  for (let i = 0; i < DEMOS.length; i++) { const r = { hashes: new Uint32Array(0), times: new Uint32Array(0) }, dj = await djAnalyze(demoAudio[i]); songs.unshift({ id: "demo" + i, title: DEMOS[i].title, artist: "", duration: demoAudio[i].length/SR, hashes: r.hashes, times: r.times, bpm: dj.bpm, key: dj.key, demo: true }); }
+  songs.sort((a, b) => (b.demo ? 1 : 0) - (a.demo ? 1 : 0) || 0);
+  rebuildIndex(); renderLib();
+}
+
+(async function boot() {
+  renderLib(); status("كنوجد المكتبة…");
+  idb = await openDB();
+  const saved = (await idbReq("readonly", st => st.getAll())) || [];
+  songs = saved.filter(s => s && s.title);
+  if (!idb) $("libnote").textContent = "Storage is blocked in this browser: tracks you add work now but are lost when you close the app.";
+  await loadDemos();
+  try { const r = await recipeOf(demoAmapiano()); if (r) { renderRecipe(r, "Demo: generated Amapiano loop"); $("recstatus").textContent = "This is a demo. Choose your own track to see its recipe."; } } catch (e) {}
+})();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body></html>
