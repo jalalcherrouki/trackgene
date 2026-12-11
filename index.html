@@ -398,7 +398,9 @@ async function keyOf(x) {
   const flat2 = k => chroma[(k.tonic + 1) % 12] >= 0.85*chroma[k.tonic];
   if (!best.minor && flat2(best)) { const m = all.find(k => k.minor && k.tonic === best.tonic); if (m && best.r - m.r < 0.1) best = m; }
   const rival = all.find(k => k !== best && !(k.minor !== best.minor && k.tonic === rel(best)));   // the relative key shares every note, so it is not a rival
-  return { tonic: best.tonic, minor: best.minor, sure: !shifted && best.r - rival.r >= 0.05,   /* a retuned track is never certain */ phry: best.minor && flat2(best) };
+  return { tonic: best.tonic, minor: best.minor, sure: !shifted && best.r - rival.r >= 0.05,   /* a retuned track is never certain */
+    conf: Math.round(Math.max(30, Math.min(shifted ? 60 : 97, 50 + (best.r - rival.r)*500))),   // margin 0.05 over the nearest rival ≈ 75%
+    phry: best.minor && flat2(best) };
 }
 function activePart(x) {   // skip quiet intros and outros: they carry no beat and blur the tempo and key
   const w = SR, n = Math.floor(x.length/w); if (n < 12) return x;
@@ -410,7 +412,10 @@ function activePart(x) {   // skip quiet intros and outros: they carry no beat a
 async function djAnalyze(x) { const bpm = await tempoOf(activePart(x)); return { bpm, bpmSure: tempoSure, key: await keyOf(x) }; }   // key from the whole track: intros and outros carry harmony too
 const camOf = k => k ? (k.minor ? CAM_MIN : CAM_MAJ)[k.tonic] + (k.minor ? "A" : "B") : "—";
 const keyName = k => k ? NOTES[k.tonic] + (k.minor ? "m" : "") : "—";
-const keyLong = k => k ? NOTES[k.tonic] + (k.minor ? " minor" : " major") : "";
+// Black keys have two names (Eb = D#); show both so a DJ comparing with another site is not confused.
+const ALT = { 1: "Db", 3: "D#", 6: "Gb", 8: "G#", 10: "A#" };
+const keyAlt = k => k && ALT[k.tonic] ? " = " + ALT[k.tonic] + (k.minor ? "m" : "") : "";
+const keyLong = k => k ? NOTES[k.tonic] + (k.minor ? " minor" : " major") + keyAlt(k) : "";
 function fit(a, b) {
   let key = null, bpm = false;
   if (a.key && b.key) {
@@ -815,6 +820,14 @@ function styleOf(rec) {
   const rules = styleRules(rec), learned = learnedStyle(rec, rec.name);
   return learned ? [learned, rules.find(x => x !== learned)] : rules;
 }
+function earCheck(box, rec) {   // play the key's chord for 3 s: hum it against the track to hear if it fits
+  if (!rec.key) return; const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Hear the key";
+  b.onclick = () => { try { const c = ctx(); c.resume && c.resume(); const t = c.currentTime, g = c.createGain(); g.connect(c.destination);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.18, t + 0.05); g.gain.setValueAtTime(0.18, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 3);
+    [0, rec.key.minor ? 3 : 4, 7, 12].forEach(iv => { const o = c.createOscillator(); o.type = "triangle"; o.frequency.value = 130.81*Math.pow(2, (rec.key.tonic + iv)/12); o.connect(g); o.start(t); o.stop(t + 3); });
+    $("recstatus").textContent = "Play the track and listen: does this chord sit with it? If it clashes, fix the key below."; } catch (e) {} };
+  box.appendChild(b);
+}
 function fixRow(box, rec, name, done) {   // "wrong style? wrong key?" pickers; each fix is remembered
   box.textContent = ""; const mk = (lab, opts, val, on) => { const w = document.createElement("label"); w.textContent = lab + " ";
     const sel = document.createElement("select"); opts.forEach(([v, t]) => sel.add(new Option(t, v))); sel.value = val; sel.onchange = () => on(sel.value); w.appendChild(sel); box.appendChild(w); };
@@ -874,17 +887,24 @@ function renderRecipe(rec, name) {
   $("recname").textContent = name; const st = $("recstats"); st.textContent = "";
   const tile = (cls, label, val, sub) => { const d = document.createElement("div"); d.className = "stat " + cls;
     const a = document.createElement("span"); a.textContent = label; const b = document.createElement("b"); b.textContent = val; const c = document.createElement("small"); c.textContent = sub; d.append(a, b, c); st.appendChild(d); };
-  tile("", "Tempo", rec.bpm.toFixed(1), "BPM" + (rec.bpmSure === false ? " · "+"check by ear" : ""));
+  // Styles that DJs count at double speed: show the real tempo next to the half-speed reading.
+  const real = rec.bpm < 100 && /Drift Phonk|Hard Techno|Drum & Bass|Trap/.test(styleOf(rec)[0]) ? Math.round(rec.bpm*2) : 0;
+  tile("", "Tempo", rec.bpm.toFixed(1), "BPM" + (real ? " · "+"real" + " " + real : "") + (rec.bpmSure === false ? " · "+"check by ear" : ""));
   // Drift phonk's cowbell rings out of tune with the scale, so its key is never certain.
   const keyDoubt = rec.key && (rec.key.sure === false || styleOf(rec)[0] === "Drift Phonk");
-  tile("cam", "Key", keyName(rec.key), camOf(rec.key) + " · " + keyLong(rec.key) + (keyDoubt ? " · "+"check by ear" : ""));
-  bpmFix($("recfix"), rec, () => renderRecipe(rec, name)); fixRow($("recfix2"), rec, name, () => renderRecipe(rec, name));
+  tile("cam", "Key", keyName(rec.key), camOf(rec.key) + " · " + keyLong(rec.key) + (rec.key && rec.key.conf ? " · "+"confidence" + " " + Math.min(rec.key.conf, keyDoubt ? 65 : 99) + "%" : "") + (keyDoubt ? " · "+"check by ear" : ""));
+  bpmFix($("recfix"), rec, () => renderRecipe(rec, name)); earCheck($("recfix"), rec); fixRow($("recfix2"), rec, name, () => renderRecipe(rec, name));
   tile("", "Energy", rec.energy + "/10", "approx.");
   const scl = scaleOf(rec), sc = rec.key ? scl.iv.map(i => NOTES[(rec.key.tonic + i) % 12]).join(" ") + (scl.id === "phrygian" ? " (Phrygian)" : "") : "—";
   const bright = rec.centroid < 900 ? "Dark, bass-heavy" : rec.centroid < 1500 ? "Balanced" : "Bright, lots of highs";
   const f = $("recfacts"); f.textContent = "";
-  const sty = styleOf(rec); if (!rec.fusion && [...$("aigenre").options].some(x => x.value === sty[0])) $("aigenre").value = sty[0];
-  for (const [k, v] of [["Likely style", sty[0] + "  (or " + sty[1] + ")"], ["Notes you can use", sc], ["Bass notes", rec.bass.map(i => NOTES[i]).join(" · ") || "—"], ["Sound", bright]]) {
+  const sty = styleOf(rec);
+  // Why this style: the clues the guess rests on, in plain words.
+  const kk = rec.grid.low.map(v => v > 0.5), fourB = [0,4,8,12].every(i => kk[i]);
+  const why = [Math.round(rec.bpm) + " BPM", fourB ? "kick on every beat" : "broken kick", rec.centroid < 900 ? "dark sound" : "bright sound", rec.key ? (rec.key.minor ? "minor" : "major") : ""];
+  if (rec.swing) why.push("swung groove"); if ((rec.halfKick || 0) >= 0.82) why.push("bass between beats"); if ((rec.dyn || 1) >= 2.2) why.push("big drop");
+  if (!rec.fusion && [...$("aigenre").options].some(x => x.value === sty[0])) $("aigenre").value = sty[0];
+  for (const [k, v] of [["Likely style", sty[0] + "  (or " + sty[1] + ")"], ["Why", why.filter(Boolean).join(" · ")], ["Notes you can use", sc], ["Bass notes", rec.bass.map(i => NOTES[i]).join(" · ") || "—"], ["Sound", bright]]) {
     const row = document.createElement("span"); const b = document.createElement("b"); b.textContent = k + ": "; row.append(b, document.createTextNode(v)); f.appendChild(row); }
   renderKeyboard(rec);
   $("aiprompt").value = promptOf(rec);
